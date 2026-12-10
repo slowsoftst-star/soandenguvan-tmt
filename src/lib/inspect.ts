@@ -31,7 +31,7 @@ const FAMILIAR = ['Thu vịnh', 'Thu ẩm', 'Bạn đến chơi nhà', 'Bánh tr
 export interface Familiar { title: string; where: string }
 export function familiarWork(p: Pick<Passage, 'title' | 'source'>): Familiar | null {
   const sgk = sgkMatch(p);
-  if (sgk) return { title: sgk.title, where: sgkLabel(sgk.grades) };
+  if (sgk) return { title: sgk.title, where: sgkLabel(sgk.refs) };
   // giữ dấu để "Sóng" không khớp "sông", "Nhàn" không khớp "nhân"; tên ngắn chỉ khớp khi đứng trọn từ
   const words = (x: string) => ` ${x.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
   const hay = words(`${p.title} ${p.source}`);

@@ -88,7 +88,7 @@ describe('App', () => {
   test('kiểm định: cảnh báo ngữ liệu quen thuộc trong SGK', () => {
     openSample();
     fireEvent.click(screen.getByRole('button', { name: /kiểm định/i }));
-    expect(screen.getByRole('dialog', { name: /kiểm định/i }).textContent).toMatch(/tác phẩm quen thuộc.*Thu điếu.*Ngữ văn 8 – Kết nối tri thức/);
+    expect(screen.getByRole('dialog', { name: /kiểm định/i }).textContent).toMatch(/tác phẩm quen thuộc.*Thu điếu.*Ngữ văn 8 – Kết nối tri thức, tập 1, Bài 2/);
   });
 
   test('kho ngữ liệu mẫu: gắn nhãn SGK và lọc chỉ ngữ liệu ngoài SGK', () => {

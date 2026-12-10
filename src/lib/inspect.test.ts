@@ -13,11 +13,12 @@ describe('kiểm định ngữ liệu và đề', () => {
     expect(s.readSeconds).toBeGreaterThan(0);
   });
   test('nhận ra văn bản SGK Ngữ văn KNTT 6–12 kèm lớp, rồi tác phẩm quen thuộc khác', () => {
-    expect(familiarWork({ title: 'THU ĐIẾU', source: 'Nguyễn Khuyến' })).toEqual({ title: 'Thu điếu', where: 'SGK Ngữ văn 8 – Kết nối tri thức' });
+    expect(familiarWork({ title: 'THU ĐIẾU', source: 'Nguyễn Khuyến' })).toEqual({ title: 'Thu điếu', where: 'SGK Ngữ văn 8 – Kết nối tri thức, tập 1, Bài 2: Vẻ đẹp cổ điển' });
     expect(familiarWork({ title: '', source: 'Nam Cao, Chi Pheo' })?.title).toBe('Chí Phèo');
-    expect(familiarWork({ title: 'CHỊ EM THÚY KIỀU', source: 'Nguyễn Du, Truyện Kiều' })?.where).toBe('SGK Ngữ văn 9, 11 – Kết nối tri thức');
+    expect(familiarWork({ title: 'CHỊ EM THÚY KIỀU', source: 'Nguyễn Du, Truyện Kiều' })?.where).toBe('SGK Ngữ văn – Kết nối tri thức: lớp 9, tập 1, Bài 3: Hồn nước nằm trong tiếng mẹ cha; lớp 11, tập 2, Bài 6: Nguyễn Du – "Những điều trông thấy mà đau đớn lòng"');
     expect(familiarWork({ title: 'CẢNH NGÀY HÈ', source: 'Nguyễn Trãi, Bảo kính cảnh giới, bài 43' })?.title).toBe('Bảo kính cảnh giới');
-    expect(familiarWork({ title: 'SƠN TINH, THỦY TINH', source: '' })?.where).toMatch(/Ngữ văn 6, 9/);
+    expect(familiarWork({ title: 'SƠN TINH, THỦY TINH', source: '' })?.where).toMatch(/lớp 6, tập 2, Bài 6.*lớp 9, tập 1, Bài 1/);
+    expect(familiarWork({ title: 'CẢNH KHUYA', source: 'Hồ Chí Minh' })?.where).toBe('SGK Ngữ văn 12 – Kết nối tri thức, tập 2, Bài 6: Hồ Chí Minh – "Văn hóa phải soi đường cho quốc dân đi"');
     // nhan đề ngắn trùng tên: chỉ báo khi đúng tác giả trong SGK
     expect(familiarWork({ title: 'QUÊ HƯƠNG (trích)', source: 'Tế Hanh' })?.title).toBe('Quê hương');
     expect(familiarWork({ title: 'QUÊ HƯƠNG', source: 'Giang Nam' })).toBeNull();

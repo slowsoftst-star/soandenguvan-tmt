@@ -1,4 +1,4 @@
-# TMT-VĂN — Soạn đề & barem Ngữ văn (v2.1.0)
+# TMT-VĂN — Soạn đề & barem Ngữ văn (v2.1.1)
 
 Web app giúp giáo viên Ngữ văn THCS, THPT soạn đề kiểm tra theo Chương trình GDPT 2018.
 Tác giả: **Trần Minh Thuận — SHARE + LEARN**. Chạy hoàn toàn trên trình duyệt, không cần tài khoản, dùng được offline.
@@ -10,7 +10,7 @@ Tác giả: **Trần Minh Thuận — SHARE + LEARN**. Chạy hoàn toàn trên 
 - Ngữ liệu: 6 thể loại, thơ 1 cột / 2 cột / lục bát thụt dòng 6‑8 / song ngữ (Phiên âm – Dịch nghĩa – Dịch thơ), căn lề, đánh số dòng hoặc đoạn, Văn bản 2 để so sánh, hình ảnh (chọn, kéo thả, Ctrl+V).
 - In đậm/nghiêng/gạch chân (**đậm**, *nghiêng*, __gạch chân__), cửa sổ soạn lớn.
 - Kho 51 ngữ liệu mẫu (tác phẩm hết bản quyền + văn bản tự soạn), nhãn "Có trong SGK / Ngoài SGK" và bộ lọc ngữ liệu ngoài SGK, mẫu câu hỏi đọc hiểu theo mức độ, barem mẫu đoạn 200 chữ / bài 600 chữ, cảnh báo barem lệch điểm.
-- Kiểm định 2025: đếm tiếng/câu/khổ, độ phong phú từ, từ khóa, thời gian đọc, cảnh báo ngữ liệu có trong SGK Ngữ văn 6–12 Kết nối tri thức (ghi rõ lớp) và tác phẩm quen thuộc khác, rà câu hỏi trùng, kiểm tra lục bát.
+- Kiểm định 2025: đếm tiếng/câu/khổ, độ phong phú từ, từ khóa, thời gian đọc, cảnh báo ngữ liệu có trong SGK Ngữ văn 6–12 Kết nối tri thức (ghi rõ lớp, tập, bài) và tác phẩm quen thuộc khác, rà câu hỏi trùng, kiểm tra lục bát.
 
 **Xuất**: Đề, Hướng dẫn chấm, Ma trận và Bản đặc tả (CV 7991), Phiếu chấm rubric 4 mức, Giấy làm bài A4 → Word .docx (gộp hoặc tách .zip) hoặc PDF; 9 phông chữ, cỡ 12–14. Gói SCORM 1.2 và bài luyện Web: đồng hồ, đếm chữ, chấm trắc nghiệm, đối chiếu từ khóa, mở barem sau khi nộp.
 

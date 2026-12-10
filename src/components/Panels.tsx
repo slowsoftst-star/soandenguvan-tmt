@@ -4,7 +4,7 @@ import { inspectExam } from '../lib/inspect';
 import { checkLucBat } from '../lib/prosody';
 import { Modal } from './Dialogs';
 
-export const VERSION = '2.1.0';
+export const VERSION = '2.1.1';
 
 export function InspectDialog({ exam, onClose }: { exam: Exam; onClose: () => void }) {
   const r = inspectExam(exam);
@@ -118,6 +118,9 @@ export function StartPanel({ go, onClose }: { go: (what: 'tpl' | 'scan' | 'paste
 }
 
 const NOTES: [string, string, string[]][] = [
+  ['2.1.1', '11/12/2026', [
+    'Danh mục SGK Ngữ văn 6–12 Kết nối tri thức đủ tập 1, tập 2 và từng bài (tên bài học, văn bản đọc, thực hành đọc). Cảnh báo ghi rõ: lớp – tập – Bài – tên bài.',
+  ]],
   ['2.1.0', '11/12/2026', [
     'Kho ngữ liệu mẫu tăng lên 51 (thêm 17 văn bản: Thu ẩm, Chiều hôm nhớ nhà, Thăng Long thành hoài cổ, Đi thi tự vịnh, Đập đá ở Côn Lôn, Muốn làm thằng Cuội, Thề non nước, ca dao than thân / lao động / Nam Bộ, Thư gửi các học sinh, Lời kêu gọi toàn quốc kháng chiến và 6 văn bản tự soạn).',
     'Cảnh báo ngữ liệu SGK theo danh mục văn bản đọc SGK Ngữ văn 6–12 bộ Kết nối tri thức, ghi rõ lớp; nhan đề ngắn trùng tên chỉ cảnh báo khi đúng tác giả.',

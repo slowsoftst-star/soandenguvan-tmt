@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import type { Exam, Level, QType } from '../types';
+import { checkLucBat } from '../lib/prosody';
 import { LEVELS, LEVEL_NAME, QTYPE_NAME } from '../types';
 import { countWords, newQuestion, sectionScore, uid } from '../lib/exam';
 import { fmt } from './Papers';
@@ -26,6 +28,7 @@ export function Editor({ exam, update }: { exam: Exam; update: Update }) {
   const h = exam.header;
   const p = exam.passage;
   const setH = (k: keyof typeof h) => (v: string) => update(d => { d.header[k] = v; });
+  const [showLb, setShowLb] = useState(false);
 
   return (
     <div className="editor">
@@ -67,6 +70,8 @@ export function Editor({ exam, update }: { exam: Exam; update: Update }) {
           <label className="check"><input type="checkbox" checked={p.columns === 2} onChange={e => update(d => { d.passage.columns = e.target.checked ? 2 : 1; })} /> Chia 2 cột</label>
           <label className="check"><input type="checkbox" checked={p.numbered} onChange={e => update(d => { d.passage.numbered = e.target.checked; })} /> Đánh số dòng (mỗi 5 dòng)</label>
         </div>
+        <button type="button" className="btn ghost" aria-expanded={showLb} onClick={() => setShowLb(v => !v)}>🎵 Kiểm tra vần nhịp lục bát</button>
+        {showLb && <LucBatReport text={p.body} />}
         <Field label="Nguồn (tác giả, tác phẩm)" value={p.source} onChange={v => update(d => { d.passage.source = v; })} wide />
         <label className="field wide">
           <span>Chú thích</span>
@@ -146,6 +151,29 @@ export function Editor({ exam, update }: { exam: Exam; update: Update }) {
         </section>
       ))}
       <button type="button" className="btn ghost" onClick={() => update(d => { d.sections.push({ id: uid(), title: 'PHẦN MỚI', unit: '', instruction: '', questions: [newQuestion()] }); })}>＋ Thêm phần</button>
+    </div>
+  );
+}
+
+const KIND = { chinh: 'vần chính', thong: 'vần thông', lech: 'lệch vần' };
+
+function LucBatReport({ text }: { text: string }) {
+  const r = checkLucBat(text);
+  if (!r.lines.length) return <p className="hint">Chưa có ngữ liệu.</p>;
+  return (
+    <div className="lb" role="region" aria-label="Kết quả kiểm tra lục bát">
+      <p className={r.issues.length ? 'lb-bad' : 'lb-ok'}>
+        {r.issues.length ? `⚠ ${r.issues.length} điểm cần xem lại` : `✓ ${r.lines.length} dòng đúng thể lục bát (số tiếng, luật bằng trắc, vần)`}
+      </p>
+      {r.issues.length > 0 && <ul>{r.issues.map((x, i) => <li key={i}>{x}</li>)}</ul>}
+      <details>
+        <summary>Chi tiết vần và số tiếng</summary>
+        <ul>
+          {r.lines.map(l => <li key={l.no}>Dòng {l.no}: {l.count}/{l.expect} tiếng</li>)}
+          {r.rhymes.map((x, i) => <li key={'r' + i}>{x.from} ↔ {x.to}: {KIND[x.kind]}</li>)}
+        </ul>
+      </details>
+      <p className="hint">Luật: câu lục tiếng 2-4-6 là B-T-B; câu bát tiếng 2-4-6-8 là B-T-B-B (tiếng 6 và 8 khác huyền/ngang). Vần: tiếng 6 câu lục ↔ tiếng 6 câu bát ↔ tiếng 8 câu bát ↔ tiếng 6 câu lục sau.</p>
     </div>
   );
 }

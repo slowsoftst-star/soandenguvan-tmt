@@ -57,8 +57,48 @@ describe('App', () => {
     expect(screen.queryByText('BÁNH TRÔI NƯỚC')).toBeNull();
   });
 
+  test('trình chiếu: chuyển trang bằng phím, A hiện đáp án, Esc thoát', () => {
+    openSample();
+    fireEvent.click(screen.getByRole('button', { name: /trình chiếu/i }));
+    const show = screen.getByRole('dialog', { name: /trình chiếu đề/i });
+    expect(within(show).getByText('KỲ THI TỐT NGHIỆP TRUNG HỌC PHỔ THÔNG')).toBeTruthy();
+    fireEvent.keyDown(show, { key: 'ArrowRight' });
+    expect(within(show).getByText(/I\. ĐỌC HIỂU – Ngữ liệu/)).toBeTruthy();
+    fireEvent.keyDown(show, { key: 'ArrowRight' });
+    expect(within(show).getByText('Xác định thể thơ của văn bản.')).toBeTruthy();
+    expect(within(show).queryByText(/Gợi ý đáp án/)).toBeNull();
+    fireEvent.keyDown(show, { key: 'a' });
+    expect(within(show).getByText(/thất ngôn bát cú Đường luật\./)).toBeTruthy();
+    fireEvent.keyDown(show, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: /trình chiếu/i })).toBeNull();
+  });
+
+  test('kiểm tra lục bát cho đoạn Cảnh ngày xuân', () => {
+    render(<App />);
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /cuối kì · THPT/i }));
+    fireEvent.click(screen.getByRole('button', { name: /vần nhịp lục bát/i }));
+    expect(screen.getByRole('region', { name: /kiểm tra lục bát/i }).textContent).toMatch('18 dòng đúng thể lục bát');
+  });
+
+  test('kho dẫn chứng: tìm không dấu', () => {
+    openSample();
+    fireEvent.click(screen.getByRole('button', { name: /dẫn chứng/i }));
+    const dlg = screen.getByRole('dialog', { name: /kho dẫn chứng/i });
+    fireEvent.change(within(dlg).getByRole('searchbox'), { target: { value: 'nam cao' } });
+    expect(within(dlg).getByText(/^4 dẫn chứng/)).toBeTruthy();
+  });
+
   test('không có lỗi accessibility (axe, WCAG 2 A/AA)', async () => {
     openSample();
+    const res = await axe.run(document.body, { runOnly: ['wcag2a', 'wcag2aa'], rules: { 'color-contrast': { enabled: false } } });
+    expect(res.violations.map(v => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
+  });
+});
+
+describe('accessibility các hộp thoại mới', () => {
+  test.each([/quét đề/i, /dẫn chứng/i, /trình chiếu/i])('%s: axe 0 vi phạm', async name => {
+    openSample();
+    fireEvent.click(screen.getByRole('button', { name }));
     const res = await axe.run(document.body, { runOnly: ['wcag2a', 'wcag2aa'], rules: { 'color-contrast': { enabled: false } } });
     expect(res.violations.map(v => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
   });

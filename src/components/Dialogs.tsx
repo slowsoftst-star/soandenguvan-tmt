@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Exam } from '../types';
 import { TEMPLATES } from '../lib/templates';
 import { deleteExam, exportBank, getSetting, importBank, listExams, setSetting } from '../lib/store';
-import { DEFAULT_MODEL, callGemini, parseAiAnswers, parseAiQuestions, promptAnswers, promptQuestions } from '../lib/ai';
+import { DEFAULT_MODEL, callGemini, fileToPart, parseAiAnswers, parseAiExam, parseAiQuestions, promptAnswers, promptQuestions, promptScan, type InlinePart } from '../lib/ai';
+import { TOPICS, addMyEvidence, allEvidence, filterEvidence, removeMyEvidence, type Topic } from '../lib/evidence';
 import { hasReading } from '../lib/exam';
 
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -49,9 +50,9 @@ export function TemplateDialog({ onPick, onClose }: { onPick: (e: Exam) => void;
   );
 }
 
-const download = (name: string, text: string, type = 'application/json') => {
+const download = (name: string, data: BlobPart, type = 'application/json') => {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.href = URL.createObjectURL(new Blob([data], { type }));
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -98,9 +99,33 @@ export function BankDialog({ onOpen, onClose }: { onOpen: (e: Exam) => void; onC
   );
 }
 
-export function AiDialog({ exam, onApply, onClose }: { exam: Exam; onApply: (e: Exam) => void; onClose: () => void }) {
+function useGemini() {
   const [key, setKey] = useState(() => getSetting('geminiKey'));
   const [model, setModel] = useState(() => getSetting('geminiModel') || DEFAULT_MODEL);
+  const call = (prompt: string, files?: InlinePart[]) => {
+    if (!key.trim()) throw new Error('Hãy nhập API key Gemini.');
+    setSetting('geminiKey', key.trim());
+    setSetting('geminiModel', model.trim());
+    return callGemini(key.trim(), model.trim() || DEFAULT_MODEL, prompt, files);
+  };
+  const fields = (
+    <>
+      <div className="grid2">
+        <label className="field"><span>API key Gemini</span>
+          <input type="password" autoComplete="off" value={key} onChange={e => setKey(e.target.value)} placeholder="Dán key từ aistudio.google.com" />
+        </label>
+        <label className="field"><span>Mô hình</span>
+          <input value={model} onChange={e => setModel(e.target.value)} />
+        </label>
+      </div>
+      <p className="hint">Key chỉ lưu trên trình duyệt máy này và gửi thẳng tới Google. Không dùng máy công cộng.</p>
+    </>
+  );
+  return { call, fields };
+}
+
+export function AiDialog({ exam, onApply, onClose }: { exam: Exam; onApply: (e: Exam) => void; onClose: () => void }) {
+  const ai = useGemini();
   const [mode, setMode] = useState<'questions' | 'answers'>('questions');
   const [count, setCount] = useState(5);
   const [points, setPoints] = useState(4);
@@ -111,9 +136,6 @@ export function AiDialog({ exam, onApply, onClose }: { exam: Exam; onApply: (e: 
   const missing = exam.sections.flatMap((s, si) => s.questions.map((q, qi) => ({ q, si, qi }))).filter(x => x.q.type === 'tl' && x.q.text.trim() && !x.q.answer.trim());
 
   const run = async () => {
-    if (!key.trim()) return setMsg('Hãy nhập API key Gemini.');
-    setSetting('geminiKey', key.trim());
-    setSetting('geminiModel', model.trim());
     setBusy(true);
     setMsg('Đang gọi Gemini…');
     try {
@@ -121,13 +143,13 @@ export function AiDialog({ exam, onApply, onClose }: { exam: Exam; onApply: (e: 
       if (mode === 'questions') {
         if (readingIdx < 0) throw new Error('Đề chưa có phần ĐỌC HIỂU.');
         if (!exam.passage.body.trim()) throw new Error('Hãy nhập ngữ liệu đọc hiểu trước.');
-        const qs = parseAiQuestions(await callGemini(key.trim(), model.trim(), promptQuestions(exam.passage, exam.header.grade, count, points)));
+        const qs = parseAiQuestions(await ai.call(promptQuestions(exam.passage, exam.header.grade, count, points)));
         const sec = next.sections[readingIdx];
         sec.questions = replace ? qs : [...sec.questions, ...qs];
         setMsg(`Đã thêm ${qs.length} câu vào ${sec.title}. Hãy đọc lại và chỉnh sửa trước khi dùng.`);
       } else {
         if (!missing.length) throw new Error('Không có câu tự luận nào thiếu đáp án.');
-        const ans = parseAiAnswers(await callGemini(key.trim(), model.trim(), promptAnswers(exam.passage, missing.map(m => m.q))));
+        const ans = parseAiAnswers(await ai.call(promptAnswers(exam.passage, missing.map(m => m.q))));
         missing.forEach((m, i) => { if (ans[i]) next.sections[m.si].questions[m.qi].answer = ans[i]; });
         setMsg(`Đã viết hướng dẫn chấm cho ${Math.min(ans.length, missing.length)} câu. Hãy rà lại barem.`);
       }
@@ -141,15 +163,7 @@ export function AiDialog({ exam, onApply, onClose }: { exam: Exam; onApply: (e: 
 
   return (
     <Modal title="Trợ lý AI Văn (Gemini)" onClose={onClose}>
-      <div className="grid2">
-        <label className="field"><span>API key Gemini</span>
-          <input type="password" autoComplete="off" value={key} onChange={e => setKey(e.target.value)} placeholder="Dán key từ aistudio.google.com" />
-        </label>
-        <label className="field"><span>Mô hình</span>
-          <input value={model} onChange={e => setModel(e.target.value)} />
-        </label>
-      </div>
-      <p className="hint">Key chỉ lưu trên trình duyệt máy này và gửi thẳng tới Google. Không dùng máy công cộng.</p>
+      {ai.fields}
       <fieldset className="plain">
         <legend>Việc cần làm</legend>
         <label className="check"><input type="radio" name="aimode" checked={mode === 'questions'} onChange={() => setMode('questions')} /> Sinh câu hỏi đọc hiểu kèm barem từ ngữ liệu</label>
@@ -166,6 +180,115 @@ export function AiDialog({ exam, onApply, onClose }: { exam: Exam; onApply: (e: 
         <button type="button" className="btn" onClick={run} disabled={busy}>{busy ? 'Đang xử lý…' : '✨ Thực hiện'}</button>
       </div>
       <p role="status" aria-live="polite" className="hint">{msg}</p>
+    </Modal>
+  );
+}
+
+export function ScanDialog({ onOpen, onClose }: { onOpen: (e: Exam) => void; onClose: () => void }) {
+  const ai = useGemini();
+  const [files, setFiles] = useState<File[]>([]);
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const add = (list: FileList | File[] | null | undefined) => {
+    const ok = [...(list ?? [])].filter(f => /^image\/|^application\/pdf$/.test(f.type));
+    if (ok.length) setFiles(fs => [...fs, ...ok]);
+  };
+  const run = async () => {
+    if (!files.length && !text.trim()) return setMsg('Hãy chọn ảnh/PDF, dán ảnh (Ctrl+V) hoặc dán chữ của đề.');
+    setBusy(true);
+    setMsg('Gemini đang đọc đề… (có thể mất 20 – 60 giây)');
+    try {
+      const parts = await Promise.all(files.map(fileToPart));
+      const exam = parseAiExam(await ai.call(promptScan(text.trim()), parts));
+      setMsg('');
+      onOpen(exam);
+    } catch (err) {
+      setMsg('Lỗi: ' + (err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Modal title="Quét ảnh / PDF thành đề" onClose={onClose}>
+      <div onPaste={e => add(e.clipboardData.files)}>
+        {ai.fields}
+        <label className="drop" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); add(e.dataTransfer.files); }}>
+          <span>📷 Bấm để chọn, kéo thả, hoặc dán (Ctrl+V) ảnh chụp đề / file PDF</span>
+          <input type="file" accept="image/*,application/pdf" multiple onChange={e => add(e.target.files)} />
+        </label>
+        {files.length > 0 && (
+          <ul className="files">
+            {files.map((f, i) => (
+              <li key={i}>{f.name || 'ảnh dán'} · {(f.size / 1024).toFixed(0)} KB
+                <button type="button" className="icon danger" aria-label={`Bỏ ${f.name || 'ảnh dán'}`} onClick={() => setFiles(fs => fs.filter((_, k) => k !== i))}>✕</button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <label className="field wide"><span>Hoặc dán chữ của đề (chép từ Word, PDF có chữ)</span>
+          <textarea rows={5} value={text} onChange={e => setText(e.target.value)} />
+        </label>
+        <div className="row">
+          <button type="button" className="btn" onClick={run} disabled={busy}>{busy ? 'Đang đọc…' : '✨ Chuyển thành đề'}</button>
+        </div>
+        <p role="status" aria-live="polite" className="hint">{msg}</p>
+        <p className="hint">AI có thể đọc nhầm chữ mờ hoặc chữ viết tay: thầy cô soát lại ngữ liệu, điểm, mức độ sau khi nhận đề.</p>
+      </div>
+    </Modal>
+  );
+}
+
+export function EvidenceDialog({ onClose }: { onClose: () => void }) {
+  const [topic, setTopic] = useState('Tất cả');
+  const [q, setQ] = useState('');
+  const [list, setList] = useState(allEvidence);
+  const [msg, setMsg] = useState('');
+  const [draft, setDraft] = useState({ topic: TOPICS[0] as Topic, content: '', source: '' });
+  const shown = filterEvidence(list, topic, q);
+  const copy = async (t: string) => {
+    try { await navigator.clipboard.writeText(t); setMsg('Đã sao chép dẫn chứng.'); } catch { setMsg('Trình duyệt chặn sao chép; hãy bôi đen để chép.'); }
+  };
+  return (
+    <Modal title="Kho dẫn chứng" onClose={onClose}>
+      <div className="row">
+        <label className="field"><span>Chủ đề</span>
+          <select value={topic} onChange={e => setTopic(e.target.value)}>
+            <option>Tất cả</option>
+            {TOPICS.map(t => <option key={t}>{t}</option>)}
+          </select>
+        </label>
+        <label className="field grow"><span>Tìm</span>
+          <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="vd: nam cao, nghị lực, môi trường" />
+        </label>
+      </div>
+      <p role="status" aria-live="polite" className="hint">{shown.length} dẫn chứng. {msg}</p>
+      <ul className="evi">
+        {shown.map(x => (
+          <li key={x.id}>
+            <span className="tpl-kind">{x.topic}{x.mine ? ' · của tôi' : ''}</span>
+            <p>{x.content}</p>
+            <div className="row">
+              <span className="hint">— {x.source}</span>
+              <button type="button" className="btn ghost push" onClick={() => copy(`${x.content} (${x.source})`)}>Sao chép</button>
+              {x.mine && <button type="button" className="btn ghost danger" onClick={() => { removeMyEvidence(x.id); setList(allEvidence()); }}>Xóa</button>}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <details className="card">
+        <summary>＋ Thêm dẫn chứng của tôi</summary>
+        <label className="field wide"><span>Chủ đề</span>
+          <select value={draft.topic} onChange={e => setDraft({ ...draft, topic: e.target.value as Topic })}>{TOPICS.map(t => <option key={t}>{t}</option>)}</select>
+        </label>
+        <label className="field wide"><span>Nội dung</span><textarea rows={3} value={draft.content} onChange={e => setDraft({ ...draft, content: e.target.value })} /></label>
+        <label className="field wide"><span>Nguồn</span><input value={draft.source} onChange={e => setDraft({ ...draft, source: e.target.value })} /></label>
+        <div className="row">
+          <button type="button" className="btn" disabled={!draft.content.trim() || !draft.source.trim()}
+            onClick={() => { addMyEvidence(draft); setList(allEvidence()); setDraft({ ...draft, content: '', source: '' }); setMsg('Đã thêm.'); }}>Lưu dẫn chứng</button>
+        </div>
+      </details>
+      <p className="hint">Dẫn chứng chọn lọc từ nguồn phổ biến; thầy cô nên đối chiếu nguồn gốc trước khi đưa vào đáp án.</p>
     </Modal>
   );
 }

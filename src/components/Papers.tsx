@@ -11,12 +11,12 @@ function Head({ e, title }: { e: Exam; title?: string }) {
     <table className="p-head">
       <tbody>
         <tr>
-          <td width="45%">
+          <td width="45%" className="center">
             <div>{h.authority}</div>
             <div className="b">{h.school}</div>
             <div className="rule" />
           </td>
-          <td width="55%">
+          <td width="55%" className="center">
             <div className="b">{title ?? h.examName}</div>
             {title && <div className="b">{h.examName}</div>}
             <div className="b">{h.schoolYear}</div>
@@ -161,7 +161,7 @@ export function SpecPaper({ e }: { e: Exam }) {
       <Head e={e} title="BẢN ĐẶC TẢ ĐỀ KIỂM TRA" />
       <table className="p-table small">
         <thead>
-          <tr><th>TT</th><th>Phần / kĩ năng</th><th>Nội dung</th><th>Mức độ</th><th>Yêu cầu cần đạt</th><th>Số câu</th><th>Câu số</th></tr>
+          <tr>{([['TT', 5], ['Phần / kĩ năng', 12], ['Nội dung', 16], ['Mức độ', 9], ['Yêu cầu cần đạt', 38], ['Số câu', 8], ['Câu số', 12]] as const).map(([t, w]) => <th key={t} style={{ width: `${w}%` }}>{t}</th>)}</tr>
         </thead>
         <tbody>
           {rows.map((r, i) => (

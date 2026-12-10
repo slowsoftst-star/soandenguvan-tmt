@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { extractJson, parseAiAnswers, parseAiQuestions } from './ai';
+import { checkScanFile, extractJson, parseAiAnswers, parseAiExam, parseAiQuestions } from './ai';
 
 describe('extractJson', () => {
   test('đọc JSON nằm trong khối ```json và có chữ thừa', () => {
@@ -26,6 +26,39 @@ describe('parseAiQuestions', () => {
   });
   test('chấp nhận object có khóa questions', () => {
     expect(parseAiQuestions('{"questions":[{"text":"x"}]}')).toHaveLength(1);
+  });
+});
+
+describe('parseAiExam (quét đề)', () => {
+  test('dựng đề đủ trường từ JSON AI, điền mặc định chỗ thiếu', () => {
+    const e = parseAiExam(JSON.stringify({
+      header: { school: 'TRƯỜNG THPT A', examName: 'KIỂM TRA GIỮA KÌ', grade: 'LỚP 10' },
+      passage: { title: 'THU ĐIẾU', body: 'Ao thu lạnh lẽo nước trong veo', source: 'Nguyễn Khuyến' },
+      sections: [
+        { title: 'I. ĐỌC HIỂU', questions: [{ text: 'Thể thơ?', points: 0.5, level: 'Biết' }, { text: 'Chọn', type: 'tn', options: ['a', 'b', 'c', 'd'], correct: 'B' }] },
+        { title: 'II. VIẾT', questions: [{ text: 'Viết bài văn', points: '4' }] },
+      ],
+      maxScore: 10,
+    }));
+    expect(e.header.school).toBe('TRƯỜNG THPT A');
+    expect(e.header.authority).toBe('SỞ GIÁO DỤC VÀ ĐÀO TẠO');
+    expect(e.passage).toMatchObject({ title: 'THU ĐIẾU', columns: 1, numbered: false, genre: 'Thơ' });
+    expect(e.sections).toHaveLength(2);
+    expect(e.sections[0].questions[1]).toMatchObject({ type: 'tn', correct: 1 });
+    expect(e.sections[1].questions[0].points).toBe(4);
+    expect(e.name).toBe('KIỂM TRA GIỮA KÌ');
+    expect(e.id).toBeTruthy();
+  });
+  test('báo lỗi khi AI không trả về phần nào', () => {
+    expect(() => parseAiExam('{"header":{}}')).toThrow(/không tìm thấy câu hỏi/i);
+  });
+});
+
+describe('fileToPart', () => {
+  test('chỉ nhận ảnh và PDF, tối đa 15 MB', () => {
+    expect(() => checkScanFile({ type: 'text/plain', size: 10 })).toThrow(/ảnh .* hoặc PDF/);
+    expect(() => checkScanFile({ type: 'application/pdf', size: 16 * 1024 * 1024 })).toThrow(/15 MB/);
+    expect(() => checkScanFile({ type: 'image/png', size: 1000 })).not.toThrow();
   });
 });
 

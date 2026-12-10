@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Exam } from './types';
 import { Editor } from './components/Editor';
 import { AnswerPaper, ExamPaper, MatrixPaper, SpecPaper, fmt } from './components/Papers';
-import { AiDialog, BankDialog, Modal, TemplateDialog, download } from './components/Dialogs';
+import { AiDialog, BankDialog, EvidenceDialog, Modal, ScanDialog, TemplateDialog, download } from './components/Dialogs';
+import { Present } from './components/Present';
 import { totalScore, validateExam } from './lib/exam';
 import { saveExam } from './lib/store';
 import './App.css';
@@ -15,32 +16,7 @@ const TABS = [
   { key: 'dacta', label: 'Bản đặc tả', Paper: SpecPaper },
 ] as const;
 type Tab = typeof TABS[number]['key'];
-type DialogName = 'tpl' | 'bank' | 'ai' | 'about' | null;
-
-const WORD_CSS = `@page{size:21cm 29.7cm;margin:1.5cm 1.5cm 1.5cm 2cm}
-body{font-family:"Times New Roman",serif;font-size:13pt;line-height:1.35}
-table{border-collapse:collapse;width:100%}.p-head td{vertical-align:top;text-align:center;width:50%}
-.p-table td,.p-table th{border:1px solid #000;padding:3pt 5pt;vertical-align:top}.p-table th{background:#eee}
-.b{font-weight:bold}.i{font-style:italic}.center{text-align:center}.right{text-align:right}.small{font-size:11pt}
-.pre{white-space:pre-wrap}.p-lineno{color:#555;font-size:10pt;padding-left:12pt}.rule{display:none}`;
-
-// Word bỏ qua nhiều quy tắc CSS theo class, nên chép kiểu đã tính vào style của từng thẻ
-const WORD_PROPS = ['text-align', 'font-weight', 'font-style', 'font-size', 'vertical-align', 'padding-left', 'border-top', 'border-right', 'border-bottom', 'border-left', 'background-color'];
-function inlineStyles(panel: HTMLElement) {
-  const wasHidden = panel.hidden;
-  panel.hidden = false; // trang đang ẩn không có kiểu tính toán
-  const src = [...panel.querySelectorAll<HTMLElement>('.paper *')];
-  const clone = panel.querySelector('.paper')!.cloneNode(true) as HTMLElement;
-  [...clone.querySelectorAll<HTMLElement>('*')].forEach((el, i) => {
-    const cs = getComputedStyle(src[i]);
-    const decl = WORD_PROPS.map(p => [p, cs.getPropertyValue(p)])
-      .filter(([, v]) => v && !v.startsWith('0px') && !v.includes('rgba(0, 0, 0, 0)')); // bỏ giá trị mặc định: LibreOffice đọc sai rgba trong suốt
-    el.setAttribute('style', decl.map(([p, v]) => `${p}:${v}`).join(';'));
-  });
-  clone.querySelectorAll('.pre').forEach(el => { el.innerHTML = el.innerHTML.replace(/\n/g, '<br>'); });
-  panel.hidden = wasHidden;
-  return clone.innerHTML;
-}
+type DialogName = 'tpl' | 'bank' | 'ai' | 'scan' | 'evidence' | 'present' | 'about' | null;
 
 function loadDraft(): Exam | null {
   try { return JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch { return null; }
@@ -78,14 +54,23 @@ export default function App() {
     setExam(e); setDialog(null); setTab('de');
   };
 
-  const exportWord = (all: boolean) => {
+  const fileBase = () => exam!.name.replace(/[^\p{L}\p{N} _-]/gu, ' ').replace(/\s+/g, ' ').trim() || 'de';
+
+  const exportWord = async (all: boolean) => {
     if (!exam || !papersRef.current) return;
-    const nodes = [...papersRef.current.querySelectorAll<HTMLElement>('[data-paper]')].filter(n => all || n.dataset.paper === tab);
-    const body = nodes.map(inlineStyles).join('<br clear="all" style="page-break-before:always">');
-    // shortcut: Word mở HTML có namespace Office dưới dạng .doc (chế độ tương thích); đổi sang thư viện docx nếu cần .docx thật
-    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${exam.name.replace(/[<>&]/g, '')}</title><style>${WORD_CSS}</style></head><body>${body}</body></html>`;
-    const label = all ? 'tron-bo' : tab;
-    download(`${exam.name.replace(/[^\p{L}\p{N} _-]/gu, ' ').replace(/\s+/g, ' ').trim() || 'de'} - ${label}.doc`, '﻿' + html, 'application/msword');
+    const papers = [...papersRef.current.querySelectorAll<HTMLElement>('[data-paper]')]
+      .filter(n => all || n.dataset.paper === tab)
+      .map(n => n.querySelector<HTMLElement>('.paper')!);
+    const [{ Packer }, { papersToDocx }] = await Promise.all([import('docx'), import('./lib/docx')]); // tải thư viện khi cần
+    const blob = await Packer.toBlob(papersToDocx(papers));
+    download(`${fileBase()} - ${all ? 'tron-bo' : tab}.docx`, blob, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  };
+
+  const exportPractice = async (scorm: boolean) => {
+    if (!exam) return;
+    const m = await import('./lib/scorm');
+    if (scorm) download(`${fileBase()} - SCORM12.zip`, await m.makeScormZip(exam) as Uint8Array<ArrayBuffer>, 'application/zip');
+    else download(`${fileBase()} - luyen-viet.html`, m.buildPlayerHtml(exam, false), 'text/html');
   };
 
   const errors = exam ? validateExam(exam) : [];
@@ -103,12 +88,22 @@ export default function App() {
         </div>
         <nav className="tools" aria-label="Công cụ">
           <button type="button" className="btn ghost" onClick={() => setDialog('tpl')}>📄 Mẫu đề</button>
+          <button type="button" className="btn ghost" onClick={() => setDialog('scan')}>📷 Quét đề</button>
           <button type="button" className="btn ghost" onClick={() => setDialog('bank')}>Kho đề</button>
           <button type="button" className="btn ghost" onClick={save} disabled={!exam} title="Ctrl+S">💾 Lưu kho</button>
           <button type="button" className="btn ai" onClick={() => setDialog('ai')} disabled={!exam}>✨ AI Văn</button>
+          <button type="button" className="btn ghost" onClick={() => setDialog('evidence')}>📚 Dẫn chứng</button>
+          <button type="button" className="btn ghost" onClick={() => setDialog('present')} disabled={!exam}>▶ Trình chiếu</button>
           <button type="button" className="btn" onClick={() => window.print()} disabled={!exam}>🖨 In / PDF</button>
-          <button type="button" className="btn ghost" onClick={() => exportWord(false)} disabled={!exam}>Word (trang này)</button>
-          <button type="button" className="btn ghost" onClick={() => exportWord(true)} disabled={!exam}>Word (trọn bộ)</button>
+          <details className="menu">
+            <summary className="btn">⬇ Xuất file</summary>
+            <div className="menu-list" onClick={e => (e.currentTarget.parentElement as HTMLDetailsElement).open = false}>
+              <button type="button" onClick={() => exportWord(false)} disabled={!exam}>Word .docx – trang đang xem</button>
+              <button type="button" onClick={() => exportWord(true)} disabled={!exam}>Word .docx – trọn bộ (đề, HDC, ma trận, đặc tả)</button>
+              <button type="button" onClick={() => exportPractice(true)} disabled={!exam}>Gói SCORM 1.2 (.zip) cho LMS</button>
+              <button type="button" onClick={() => exportPractice(false)} disabled={!exam}>Bài luyện viết Web (.html)</button>
+            </div>
+          </details>
           <button type="button" className="btn ghost" onClick={() => setDialog('about')} aria-label="Giới thiệu và hướng dẫn">ⓘ</button>
         </nav>
       </header>
@@ -155,6 +150,9 @@ export default function App() {
       {dialog === 'tpl' && <TemplateDialog onPick={open} onClose={() => setDialog(null)} />}
       {dialog === 'bank' && <BankDialog onOpen={open} onClose={() => setDialog(null)} />}
       {dialog === 'ai' && exam && <AiDialog exam={exam} onApply={setExam} onClose={() => setDialog(null)} />}
+      {dialog === 'scan' && <ScanDialog onOpen={open} onClose={() => setDialog(null)} />}
+      {dialog === 'evidence' && <EvidenceDialog onClose={() => setDialog(null)} />}
+      {dialog === 'present' && exam && <Present exam={exam} onClose={() => setDialog(null)} />}
       {dialog === 'about' && <About onClose={() => setDialog(null)} />}
     </div>
   );
@@ -167,7 +165,8 @@ function About({ onClose }: { onClose: () => void }) {
       <ol>
         <li>Chọn <strong>Mẫu đề</strong> hoặc khung trống.</li>
         <li>Soạn ở cột trái; cột phải hiện ngay bản A4. Mỗi câu ghi <em>mức độ</em> và <em>yêu cầu cần đạt</em> để ma trận, đặc tả tự tính.</li>
-        <li><strong>In / PDF</strong>: in trang đang xem, chọn “Lưu dưới dạng PDF”. <strong>Word</strong>: tải file .doc mở bằng Word.</li>
+        <li><strong>In / PDF</strong>: in trang đang xem, chọn “Lưu dưới dạng PDF”. <strong>Xuất file</strong>: Word .docx, gói SCORM 1.2 cho LMS (Moodle…), bài luyện viết Web.</li>
+        <li><strong>Quét đề</strong>: chụp ảnh/PDF đề cũ, Gemini chuyển thành đề soạn được. <strong>Trình chiếu</strong>: ←/→ chuyển câu, A hiện đáp án, P bút đánh dấu, C xóa nét, Esc thoát.</li>
         <li><strong>Lưu kho</strong> (Ctrl+S) để giữ đề trên máy; dùng được cả khi không có mạng sau lần mở đầu.</li>
       </ol>
       <p className="hint">Tác giả: Trần Minh Thuận — SHARE + LEARN. Đề mẫu dùng ngữ liệu đã hết thời hạn bảo hộ bản quyền; câu hỏi, đáp án do ứng dụng tự soạn, thầy cô cần rà lại trước khi dùng.</p>

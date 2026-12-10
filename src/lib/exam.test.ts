@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
-  blankExam, buildMatrix, buildSpec, countWords, newQuestion, numberLines,
+  baremMismatch, blankExam, normalizeExam, parseRich, buildMatrix, buildSpec, countWords, newQuestion, numberLines,
   sectionScore, splitColumns, totalScore, validateExam,
 } from './exam';
 import type { Exam } from '../types';
@@ -102,5 +102,50 @@ describe('ngữ liệu', () => {
     const n = numberLines('a\nb\n\nc\nd\ne\nf');
     expect(n.map(x => x.no)).toEqual([null, null, null, null, null, 5, null]);
     expect(n[2].text).toBe('');
+  });
+  test('đánh số mọi dòng, theo đoạn, hoặc không đánh', () => {
+    expect(numberLines('a\n\nb', 'all').map(x => x.no)).toEqual([1, null, 2]);
+    expect(numberLines('đoạn một\nđoạn hai', 'para').map(x => x.para)).toEqual([1, 2]);
+    expect(numberLines('a\nb', 'none').map(x => x.no ?? x.para ?? null)).toEqual([null, null]);
+  });
+  test('đánh dấu câu lục (dòng lẻ) cho trình bày lục bát', () => {
+    expect(numberLines('l1\nb1\n\nl2\nb2', 'none').map(x => x.luc)).toEqual([true, false, false, true, false]);
+  });
+});
+
+describe('normalizeExam (đề cũ, đề nhập từ file)', () => {
+  test('điền đủ trường mới, chuyển numbered cũ sang numbering', () => {
+    const old = { ...blankExam() } as unknown as Record<string, unknown>;
+    old.passage = { genre: 'Thơ', title: 'A', body: 'x', source: '', note: '', columns: 2, numbered: true };
+    delete old.images;
+    delete old.passage2;
+    const e = normalizeExam(old);
+    expect(e.passage).toMatchObject({ title: 'A', columns: 2, numbering: 'every5', layout: 'thuong', align: 'center', translation: '', meaning: '' });
+    expect(e.images).toEqual([]);
+    expect(e.passage2).toBeNull();
+    expect(e.sections[0].questions[0]).toMatchObject({ keywords: '' });
+  });
+});
+
+describe('baremMismatch', () => {
+  const tl = (answer: string, points: number) => ({ ...newQuestion(), answer, points });
+  test('barem cộng đúng hoặc dạng đúng/đúng một phần thì không báo', () => {
+    expect(baremMismatch(tl('a: 0,25 điểm\nb: 0,75 điểm', 1))).toBeNull();
+    expect(baremMismatch(tl('– Trả lời đúng: 0,5 điểm.\n– Trả lời một phần: 0,25 điểm.', 0.5))).toBeNull();
+    expect(baremMismatch(tl('chưa có điểm', 1))).toBeNull();
+  });
+  test('báo tổng barem khi lệch', () => {
+    expect(baremMismatch(tl('a: 0,25 điểm\nb: 0,25 điểm', 1))).toBe(0.5);
+  });
+});
+
+describe('parseRich (định dạng chữ)', () => {
+  test('**đậm**, *nghiêng*, __gạch chân__', () => {
+    expect(parseRich('a **b** *c* __d__ e')).toEqual([
+      { t: 'a ' }, { t: 'b', b: true }, { t: ' ' }, { t: 'c', i: true }, { t: ' ' }, { t: 'd', u: true }, { t: ' e' },
+    ]);
+  });
+  test('dấu * lẻ giữ nguyên', () => {
+    expect(parseRich('5 * 3')).toEqual([{ t: '5 * 3' }]);
   });
 });

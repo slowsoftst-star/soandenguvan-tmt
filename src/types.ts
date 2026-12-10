@@ -11,6 +11,7 @@ export interface Question {
   level: Level;
   outcome: string; // yêu cầu cần đạt (bản đặc tả)
   answer: string; // đáp án / hướng dẫn chấm, barem
+  keywords: string; // từ khóa ăn điểm, cách nhau dấu phẩy (bài luyện Web đối chiếu)
 }
 
 export interface Section {
@@ -28,7 +29,19 @@ export interface Passage {
   source: string;
   note: string;
   columns: 1 | 2;
-  numbered: boolean;
+  numbering: 'none' | 'every5' | 'all' | 'para';
+  layout: 'thuong' | 'lucbat' | 'songngu';
+  align: 'center' | 'indent' | 'left';
+  translation: string; // song ngữ: dịch thơ
+  meaning: string; // song ngữ: dịch nghĩa
+}
+
+export interface ExamImage {
+  id: string;
+  src: string; // data URL
+  caption: string;
+  width: number; // % bề rộng trang
+  ratio: number; // cao / rộng, để Word giữ đúng tỉ lệ
 }
 
 export interface ExamHeader {
@@ -40,13 +53,20 @@ export interface ExamHeader {
   duration: string;
 }
 
+export interface PaperStyle { font: string; size: number } // cỡ chữ pt
+
+export const FONTS = ['Times New Roman', 'Arial', 'Tahoma', 'Cambria', 'Calibri', 'Georgia', 'Palatino Linotype', 'Segoe UI', 'Verdana'];
+
 export interface Exam {
   id: string;
   name: string;
   header: ExamHeader;
   passage: Passage;
+  passage2: Passage | null; // văn bản 2 để so sánh
+  images: ExamImage[];
   sections: Section[];
   maxScore: number;
+  style: PaperStyle;
   updatedAt?: string;
 }
 

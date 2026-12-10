@@ -130,3 +130,50 @@ export async function callGemini(apiKey: string, model: string, prompt: string, 
   if (!text) throw new Error('Gemini không trả nội dung (có thể bị chặn bởi bộ lọc an toàn).');
   return text;
 }
+
+const JSON_EXAM_SHAPE = `{"header":{"examName":"","grade":"","duration":""},
+ "passage":{"genre":"","title":"","body":"mỗi dòng thơ/đoạn văn cách nhau bằng \\n","source":"","note":""},
+ "sections":[{"title":"I. ĐỌC HIỂU","unit":"","instruction":"Đọc văn bản sau và thực hiện các yêu cầu:","questions":[{"type":"tl","text":"","points":0.5,"level":"Biết|Hiểu|Vận dụng","outcome":"yêu cầu cần đạt","answer":"hướng dẫn chấm có mức điểm từng ý"}]},
+ {"title":"II. VIẾT","unit":"","instruction":"","questions":[...]}],
+ "maxScore":10}`;
+
+export interface ExamConfig { grade: string; duration: string; genre: string; topic: string }
+export const promptExam = (c: ExamConfig) => `Bạn là giáo viên Ngữ văn giỏi, ra đề kiểm tra theo Chương trình GDPT 2018 và định hướng đổi mới kiểm tra đánh giá (ngữ liệu ngoài SGK).
+Hãy soạn trọn bộ một đề Ngữ văn cho ${c.grade}, thời gian ${c.duration}, ngữ liệu đọc hiểu thể loại ${c.genre === 'Tự động' ? 'phù hợp nhất' : c.genre}${c.topic ? `, chủ đề gợi ý: ${c.topic}` : ''}.
+Cấu trúc: I. ĐỌC HIỂU (4,0 điểm) gồm 5 câu từ Biết đến Vận dụng; II. VIẾT (6,0 điểm) gồm câu 1 đoạn văn khoảng 200 chữ (2,0 điểm) và câu 2 bài văn khoảng 600 chữ (4,0 điểm).
+Ngữ liệu phải là văn bản do bạn tự sáng tác (ghi nguồn "Văn bản do AI soạn") hoặc tác phẩm đã hết bản quyền; tuyệt đối không bịa tên tác giả, tác phẩm có thật.
+Mỗi câu có yêu cầu cần đạt và hướng dẫn chấm (barem dạng "a. ...: 0,25 điểm"), tổng điểm đúng 10.
+Chỉ trả về JSON đúng mẫu:
+${JSON_EXAM_SHAPE}`;
+
+export const promptAnalyze = (p: Passage) => `Bạn là giáo viên Ngữ văn. Phân tích ngắn gọn văn bản sau để chuẩn bị ra đề (tiếng Việt, gạch đầu dòng):
+${passageText(p)}
+
+Trả về JSON: {"analysis":"1) Thể loại, phương thức biểu đạt; 2) Chủ đề, cảm hứng chủ đạo; 3) Nét đặc sắc nghệ thuật (biện pháp tu từ, hình ảnh, ngôn ngữ, vần nhịp) kèm dẫn chứng; 4) Gợi ý 3 hướng câu hỏi Đọc hiểu theo 3 mức độ"}`;
+
+export const promptOutline = (question: string, p: Passage) => `Bạn là giáo viên Ngữ văn. Đề viết: "${question}"
+${p.body.trim() ? `Ngữ liệu liên quan:\n${passageText(p)}\n` : ''}
+Hãy lập dàn ý chi tiết (mở bài, các luận điểm thân bài kèm lí lẽ, dẫn chứng, kết bài) và viết một bài mẫu đạt điểm tối đa, đúng dung lượng đề yêu cầu.
+Trả về JSON: {"outline":"dàn ý, mỗi ý một dòng bắt đầu bằng –","sample":"bài viết mẫu"}`;
+
+export const promptGrade = (question: string, barem: string, points: number, student: string) => `Bạn là giám khảo chấm Ngữ văn công tâm, chấm theo đúng hướng dẫn chấm, trân trọng sáng tạo của học sinh.
+Đề bài (${points} điểm): ${question}
+Hướng dẫn chấm:
+${barem || '(chưa có barem chi tiết: hãy chấm theo các tiêu chí hình thức, nội dung, diễn đạt, sáng tạo)'}
+
+Bài làm của học sinh ${student.trim() ? `:\n"""${student}"""` : 'nằm trong ảnh đính kèm (chép lại chính xác trước khi chấm)'}
+
+Trả về JSON: {"criteria":[{"name":"tên tiêu chí theo barem","got":0.25,"max":0.25,"comment":"nhận xét ngắn"}],"spelling":["lỗi chính tả/diễn đạt → cách sửa"],"comment":"lời phê ngắn gọn, động viên, chỉ ra hướng khắc phục"}`;
+
+export function parseGrade(text: string, points: number) {
+  const d = extractJson(text) as Record<string, unknown>;
+  const criteria = (Array.isArray(d.criteria) ? d.criteria as Record<string, unknown>[] : []).map(c => {
+    const max = toNum(c.max, 0);
+    const got = Math.min(Number(String(c.got ?? 0).replace(',', '.')) || 0, max || Infinity);
+    return { name: String(c.name ?? ''), got, max, comment: String(c.comment ?? '') };
+  });
+  const total = Math.min(points, Math.round(criteria.reduce((a, c) => a + c.got, 0) * 100) / 100);
+  return { criteria, total, spelling: (Array.isArray(d.spelling) ? d.spelling : []).map(String), comment: String(d.comment ?? '') };
+}
+
+export const parseText = (text: string, key: string) => String((extractJson(text) as Record<string, unknown>)?.[key] ?? '');

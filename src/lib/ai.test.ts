@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { checkScanFile, extractJson, parseAiAnswers, parseAiExam, parseAiQuestions } from './ai';
+import { checkScanFile, extractJson, parseAiAnswers, parseAiExam, parseAiQuestions, parseGrade, promptExam, promptGrade } from './ai';
 
 describe('extractJson', () => {
   test('đọc JSON nằm trong khối ```json và có chữ thừa', () => {
@@ -42,7 +42,7 @@ describe('parseAiExam (quét đề)', () => {
     }));
     expect(e.header.school).toBe('TRƯỜNG THPT A');
     expect(e.header.authority).toBe('SỞ GIÁO DỤC VÀ ĐÀO TẠO');
-    expect(e.passage).toMatchObject({ title: 'THU ĐIẾU', columns: 1, numbered: false, genre: 'Thơ' });
+    expect(e.passage).toMatchObject({ title: 'THU ĐIẾU', columns: 1, numbering: 'none', genre: 'Thơ' });
     expect(e.sections).toHaveLength(2);
     expect(e.sections[0].questions[1]).toMatchObject({ type: 'tn', correct: 1 });
     expect(e.sections[1].questions[0].points).toBe(4);
@@ -59,6 +59,36 @@ describe('fileToPart', () => {
     expect(() => checkScanFile({ type: 'text/plain', size: 10 })).toThrow(/ảnh .* hoặc PDF/);
     expect(() => checkScanFile({ type: 'application/pdf', size: 16 * 1024 * 1024 })).toThrow(/15 MB/);
     expect(() => checkScanFile({ type: 'image/png', size: 1000 })).not.toThrow();
+  });
+});
+
+describe('chấm bài học sinh', () => {
+  test('đọc kết quả chấm: điểm từng tiêu chí, tổng (không vượt điểm tối đa), chính tả, lời phê', () => {
+    const g = parseGrade(JSON.stringify({
+      criteria: [{ name: 'a. Hình thức', got: '0,25', max: 0.25, comment: 'Đủ dung lượng' }, { name: 'c. Triển khai', got: 1.5, max: 1 }],
+      spelling: ['"sắc xảo" → "sắc sảo"'], comment: 'Bài viết có cảm xúc.',
+    }), 2);
+    expect(g.criteria.map(c => c.got)).toEqual([0.25, 1]);
+    expect(g.total).toBe(1.25);
+    expect(g.spelling).toEqual(['"sắc xảo" → "sắc sảo"']);
+    expect(g.comment).toBe('Bài viết có cảm xúc.');
+  });
+  test('đề bài và barem được đưa vào yêu cầu chấm', () => {
+    const p = promptGrade('Viết đoạn văn 200 chữ', 'a. Hình thức: 0,25 điểm', 2, 'Bài làm của em');
+    expect(p).toContain('a. Hình thức: 0,25 điểm');
+    expect(p).toContain('Bài làm của em');
+    expect(p).toContain('2 điểm');
+  });
+});
+
+describe('tạo đề trọn bộ', () => {
+  test('yêu cầu tạo đề nêu đúng khối, thời gian, thể loại, cấu trúc', () => {
+    const p = promptExam({ grade: 'Lớp 10', duration: '90 phút', genre: 'Truyện', topic: 'tình bạn' });
+    expect(p).toMatch(/Lớp 10/);
+    expect(p).toMatch(/90 phút/);
+    expect(p).toMatch(/Truyện/);
+    expect(p).toMatch(/tình bạn/);
+    expect(p).toMatch(/"sections"/);
   });
 });
 

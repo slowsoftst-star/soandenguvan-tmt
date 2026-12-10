@@ -3,14 +3,19 @@ import type { Exam } from '../types';
 
 // Bài làm cho học sinh: bỏ hướng dẫn chấm tự luận và các trường chỉ giáo viên cần.
 // shortcut: đáp án trắc nghiệm vẫn nằm trong trang để chấm ngay trên máy học sinh; cần chấm trên máy chủ nếu dùng cho thi thật
-export const studentData = (e: Exam) => ({
+export const studentData = (e: Exam, barem = false) => ({
   name: e.name,
   header: e.header,
+  minutes: Number(e.header.duration.match(/\d+/)?.[0]) || 0,
   passage: e.passage,
+  passage2: e.passage2,
   sections: e.sections.map(s => ({
     title: s.title,
     instruction: s.instruction,
-    questions: s.questions.map(q => ({ type: q.type, text: q.text, points: q.points, options: q.type === 'tn' ? q.options : [], correct: q.type === 'tn' ? q.correct : -1 })),
+    questions: s.questions.map(q => ({
+      type: q.type, text: q.text, points: q.points, options: q.type === 'tn' ? q.options : [], correct: q.type === 'tn' ? q.correct : -1,
+      answer: barem ? q.answer : '', keywords: barem ? q.keywords : '',
+    })),
   })),
 });
 
@@ -37,8 +42,15 @@ if (API) {
 const h = D.header;
 const app = document.getElementById('app');
 const head = $('header', 'head');
-head.append($('div', 'b', h.school), $('h1', null, h.examName), $('div', null, 'Môn: Ngữ văn · ' + h.grade + ' · ' + h.duration));
+const clock = $('div', 'clock'); clock.id = 'clock'; clock.setAttribute('role', 'timer'); clock.setAttribute('aria-label', 'Thời gian còn lại');
+head.append($('div', 'b', h.school), $('h1', null, h.examName), $('div', null, 'Môn: Ngữ văn · ' + h.grade + ' · ' + h.duration), clock);
 app.append(head);
+// đồng hồ đếm ngược, hết giờ tự nộp bài
+let left = D.minutes * 60, done = false;
+const pad = n => String(n).padStart(2, '0');
+const drawClock = () => { clock.textContent = D.minutes ? pad(Math.floor(Math.max(left, 0) / 60)) + ':' + pad(Math.max(left, 0) % 60) : ''; };
+drawClock();
+const timer = D.minutes ? setInterval(() => { left--; drawClock(); if (left <= 0) { clearInterval(timer); if (!done) { result.textContent = 'Hết giờ! '; submit.click(); } } }, 1000) : null;
 
 const inputs = [];
 const save = () => {
@@ -52,13 +64,13 @@ D.sections.forEach((s, si) => {
   const sec = $('section', 'card');
   sec.append($('h2', null, s.title));
   if (s.instruction) sec.append($('p', 'i', s.instruction));
-  if (si === 0 && /ĐỌC/i.test(s.title) && D.passage.body.trim()) {
+  if (si === 0 && /ĐỌC/i.test(s.title)) [D.passage, D.passage2].filter(x => x && x.body.trim()).forEach(P => {
     const p = $('div', 'passage');
-    if (D.passage.title) p.append($('div', 'b center', D.passage.title));
-    p.append($('div', 'pre', D.passage.body));
-    if (D.passage.source) p.append($('div', 'i right', '(' + D.passage.source + ')'));
+    if (P.title) p.append($('div', 'b center', P.title));
+    p.append($('div', 'pre', P.body));
+    if (P.source) p.append($('div', 'i right', '(' + P.source + ')'));
     sec.append(p);
-  }
+  });
   s.questions.forEach((q, qi) => {
     const id = 's' + si + 'q' + qi;
     const box = $('div', 'q');
@@ -99,9 +111,21 @@ if (!API) { const dl = $('button', 'btn ghost', 'Tải bài làm (.txt)'); dl.on
 app.append(bar, result);
 
 submit.onclick = () => {
+  done = true;
+  if (timer) clearInterval(timer);
   let got = 0, max = 0, right = 0, tn = 0;
   inputs.forEach(x => {
-    if (x.q.type !== 'tn') return;
+    if (x.q.type !== 'tn') {
+      const kws = (x.q.keywords || '').split(',').map(k => k.trim()).filter(Boolean);
+      if (kws.length) {
+        const txt = x.get().toLowerCase();
+        const has = kws.filter(k => txt.includes(k.toLowerCase())), miss = kws.filter(k => !has.includes(k));
+        let kw = x.box.querySelector('.kw'); if (!kw) { kw = $('div', 'kw'); x.box.append(kw); }
+        kw.textContent = 'Từ khóa ăn điểm: ' + has.length + '/' + kws.length + (has.length ? ' (có: ' + has.join(', ') + ')' : '') + (miss.length ? ' – thiếu: ' + miss.join(', ') : '');
+      }
+      if (x.q.answer && !x.box.querySelector('.barem')) { const b = $('div', 'barem pre', 'Hướng dẫn chấm:\n' + x.q.answer); x.box.append(b); }
+      return;
+    }
     tn++; max += x.q.points;
     const ok = x.get() === x.q.correct;
     if (ok) { got += x.q.points; right++; }
@@ -110,6 +134,9 @@ submit.onclick = () => {
     tag.textContent = ok ? '✓ Đúng' : '✗ Chưa đúng – đáp án: ' + 'ABCD'[x.q.correct];
   });
   got = Math.round(got * 100) / 100;
+  // khóa bài sau khi nộp để không sửa theo hướng dẫn chấm
+  document.querySelectorAll('#app textarea, #app input').forEach(el => { el.disabled = true; });
+  submit.disabled = true;
   result.textContent = (tn ? 'Trắc nghiệm: đúng ' + right + '/' + tn + ' câu (' + fmt(got) + '/' + fmt(max) + ' điểm). ' : '') + 'Phần tự luận sẽ được giáo viên chấm.';
   save();
   if (API) {
@@ -134,14 +161,15 @@ body{margin:0;background:#f3f4f6;color:#1f2937;font:18px/1.6 "Times New Roman",T
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.opt{display:flex;gap:6px;align-items:center;min-height:44px;cursor:pointer}
 .opt input{width:20px;height:20px}
 textarea{width:100%;font:inherit;padding:8px;border:1px solid #9ca3af;border-radius:8px;box-sizing:border-box}
-.count{color:#4b5563;font-size:15px;text-align:right}.tag{font-weight:700;margin-top:4px}
+.count{color:#4b5563;font-size:15px;text-align:right}.tag{font-weight:700;margin-top:4px}.kw{font:600 15px system-ui,sans-serif;color:#9a3412;margin-top:4px}.barem{margin-top:6px;padding:8px 12px;background:#f0fdfa;border-left:4px solid #0f766e;font-size:16px}
+.clock{position:sticky;top:0;font:700 20px ui-monospace,monospace;color:#115e59}
 .bar{display:flex;gap:8px;flex-wrap:wrap}.btn{min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid #0f766e;background:#0f766e;color:#fff;font:600 17px system-ui,sans-serif;cursor:pointer}
 .btn.ghost{background:#fff;color:#115e59}.result{margin:12px 0;font-weight:700;font-family:system-ui,sans-serif}
 :focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 @media(max-width:600px){.opts{grid-template-columns:1fr}}`;
 
-export function buildPlayerHtml(e: Exam, scorm: boolean) {
-  const json = JSON.stringify(studentData(e)).replace(/</g, '\\u003c');
+export function buildPlayerHtml(e: Exam, scorm: boolean, barem = false) {
+  const json = JSON.stringify(studentData(e, barem)).replace(/</g, '\\u003c');
   return `<!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(e.name)} – Luyện viết</title><style>${PLAYER_CSS}</style></head>
@@ -173,9 +201,9 @@ export function buildManifest(e: Exam) {
 </manifest>`;
 }
 
-export async function makeScormZip(e: Exam) {
+export async function makeScormZip(e: Exam, barem = false) {
   const zip = new JSZip();
   zip.file('imsmanifest.xml', buildManifest(e));
-  zip.file('index.html', buildPlayerHtml(e, true));
+  zip.file('index.html', buildPlayerHtml(e, true, barem));
   return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
 }

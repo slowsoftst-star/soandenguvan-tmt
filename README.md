@@ -1,55 +1,39 @@
-# TMT-VĂN — Soạn đề & barem Ngữ văn
+# TMT-VĂN — Soạn đề & barem Ngữ văn (v2.0.0)
 
 Web app giúp giáo viên Ngữ văn THCS, THPT soạn đề kiểm tra theo Chương trình GDPT 2018.
-Tác giả: **Trần Minh Thuận — SHARE + LEARN**.
+Tác giả: **Trần Minh Thuận — SHARE + LEARN**. Chạy hoàn toàn trên trình duyệt, không cần tài khoản, dùng được offline.
 
-## Tính năng
-- Soạn đề 2 cột: form bên trái, bản A4 xem trước tức thì bên phải.
-- 4 bản in tự sinh từ một đề: **Đề thi**, **Hướng dẫn chấm (barem)**, **Ma trận** (số câu theo dạng TNKQ/Tự luận × Biết/Hiểu/Vận dụng, điểm, tỉ lệ %), **Bản đặc tả** (yêu cầu cần đạt, câu số).
-- Kiểm tra đề: tổng điểm so với thang 10/20, câu trống, thiếu đáp án, thiếu phương án đúng, thiếu ngữ liệu.
-- Ngữ liệu: chọn thể loại, chia 2 cột, đánh số dòng, đếm chữ.
-- In / Lưu PDF (khổ A4) và xuất **Word .docx** từng trang hoặc trọn bộ (đề, HDC, ma trận, đặc tả).
-- **Quét đề**: ảnh chụp, PDF, ảnh dán (Ctrl+V) hoặc chữ chép từ Word → Gemini chuyển thành đề soạn được.
-- **Trình chiếu trên lớp**: từng câu một, phím ←/→, A hiện đáp án, P bút đánh dấu, C xóa nét, A−/A+ cỡ chữ.
-- **Kiểm tra vần nhịp lục bát**: số tiếng 6/8, luật bằng trắc 2-4-6-8, vần lưng và vần chân (vần chính/vần thông).
-- **Kho dẫn chứng** nghị luận xã hội và lí luận văn học: lọc chủ đề, tìm không dấu, sao chép, thêm dẫn chứng riêng.
-- **Gói SCORM 1.2** (.zip) cho Moodle/LMS và **bài luyện viết Web** (.html): đếm chữ trực tiếp, chấm trắc nghiệm tự động, báo điểm và bài tự luận về LMS.
-- Kho mẫu: 4 đề mẫu có đáp án (ngữ liệu đã hết bảo hộ bản quyền) và 3 khung trống (THCS, THPT, HSG 20 điểm).
-- Kho đề cá nhân trên trình duyệt (Ctrl+S), xuất/nhập file .json để sao lưu.
-- Trợ lý AI Gemini: sinh câu hỏi đọc hiểu kèm barem, viết hướng dẫn chấm cho câu còn thiếu. Người dùng tự nhập API key (lưu trên máy).
-- Cài như ứng dụng (PWA), dùng được khi không có mạng (trừ AI).
+## Chức năng
+**Soạn đề**
+- Form soạn bên trái, bản A4 xem trước tức thì bên phải; bấm vào dòng trên bản in để nhảy về ô soạn; phóng to/thu nhỏ.
+- Dán đề từ Word (tự bóc tách Sở, Trường, Kì thi, ngữ liệu, phần, câu, điểm, phương án A–D), quét ảnh/PDF bằng AI.
+- Ngữ liệu: 6 thể loại, thơ 1 cột / 2 cột / lục bát thụt dòng 6‑8 / song ngữ (Phiên âm – Dịch nghĩa – Dịch thơ), căn lề, đánh số dòng hoặc đoạn, Văn bản 2 để so sánh, hình ảnh (chọn, kéo thả, Ctrl+V).
+- In đậm/nghiêng/gạch chân (**đậm**, *nghiêng*, __gạch chân__), cửa sổ soạn lớn.
+- Kho ngữ liệu mẫu (tác phẩm hết bản quyền + văn bản tự soạn), mẫu câu hỏi đọc hiểu theo mức độ, barem mẫu đoạn 200 chữ / bài 600 chữ, cảnh báo barem lệch điểm.
+- Kiểm định 2025: đếm tiếng/câu/khổ, độ phong phú từ, từ khóa, thời gian đọc, cảnh báo ngữ liệu SGK quen thuộc, rà câu hỏi trùng, kiểm tra lục bát.
+
+**Xuất**: Đề, Hướng dẫn chấm, Ma trận và Bản đặc tả (CV 7991), Phiếu chấm rubric 4 mức, Giấy làm bài A4 → Word .docx (gộp hoặc tách .zip) hoặc PDF; 9 phông chữ, cỡ 12–14. Gói SCORM 1.2 và bài luyện Web: đồng hồ, đếm chữ, chấm trắc nghiệm, đối chiếu từ khóa, mở barem sau khi nộp.
+
+**AI Gemini** (thầy cô tự nhập key): tạo đề trọn bộ, sinh câu hỏi đọc hiểu, lập barem còn thiếu, phân tích ngữ liệu, dàn ý & bài mẫu, chấm bài học sinh (chữ hoặc ảnh viết tay) kèm nhận xét chính tả và lời phê.
+
+**Chiếu chữa đề & bài giảng**: 6 màu nền, lật đáp án, bút vẽ, tô sáng, giọng đọc, đồng hồ, tải 1 file HTML chiếu offline; 11 mẫu bài giảng (đọc hiểu theo thể loại, ôn thi, phiếu học tập, trò chơi, viết), in A4, xuất Word.
+
+**Kho cá nhân** (IndexedDB): đề, ngữ liệu, đề viết, bài giảng; xếp cây theo bài học (Khối › Thể loại) hoặc theo kỳ thi; xuất/nhập .zip; xem kho cạnh khung soạn. Giao diện Sáng / Giấy kem / Tối; bảng Bắt đầu 30 giây.
 
 ## Chạy trên máy
 ```bash
 npm install
-npm run dev      # mở http://localhost:5173
-npm test         # 64 bài kiểm thử
-npm run build    # tạo thư mục dist/
+npm run dev      # http://localhost:5173
+npm test         # 123 bài kiểm thử
+npm run build    # thư mục dist/
 ```
 
 ## Đưa lên mạng (GitHub → Vercel)
-1. Tạo repo mới trên GitHub (ví dụ `tmt-van`), rồi trong thư mục này:
-   ```bash
-   git remote add origin https://github.com/<tài-khoản>/tmt-van.git
-   git push -u origin main
-   ```
-2. Vào vercel.com → **Add New → Project** → chọn repo `tmt-van`.
-3. Vercel tự nhận Vite: Build Command `npm run build`, Output `dist`. Bấm **Deploy**.
-4. Mỗi lần `git push`, Vercel tự cập nhật bản mới.
+1. Tạo repo trên GitHub, rồi trong thư mục này: `git remote add origin https://github.com/<tài-khoản>/tmt-van.git` và `git push -u origin main`.
+2. vercel.com → Add New → Project → chọn repo → Deploy (Vercel tự nhận Vite: build `npm run build`, output `dist`).
+3. Mỗi lần `git push`, Vercel tự cập nhật.
 
-## Cấu trúc
-```
-src/types.ts              Kiểu dữ liệu Exam, Section, Question
-src/lib/exam.ts           Tính điểm, kiểm tra đề, ma trận, đặc tả, xử lý ngữ liệu
-src/lib/templates.ts      Kho mẫu
-src/lib/store.ts          Kho đề (localStorage), xuất/nhập
-src/lib/ai.ts             Gọi Gemini, quét đề, đọc kết quả JSON
-src/lib/docx.ts           Chuyển trang in sang Word .docx
-src/lib/prosody.ts        Kiểm tra lục bát
-src/lib/evidence.ts       Kho dẫn chứng
-src/lib/scorm.ts          Gói SCORM 1.2 / bài luyện Web
-src/components/Present.tsx Trình chiếu
-src/components/Editor.tsx Form soạn đề
-src/components/Papers.tsx 4 trang in A4
-src/components/Dialogs.tsx Hộp thoại mẫu đề, kho đề, AI
-```
+## Lưu ý
+- Kho lưu trên trình duyệt từng máy: nên “Xuất kho (.zip)” định kỳ để sao lưu.
+- Nội dung do AI tạo, điểm AI chấm, đề mẫu và ngữ liệu mẫu cần thầy cô rà lại trước khi dùng chính thức.
+- Bài luyện Web/SCORM chấm trên máy học sinh: chỉ dùng để luyện tập, không dùng cho thi thật.

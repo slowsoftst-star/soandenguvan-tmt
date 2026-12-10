@@ -6,11 +6,18 @@ import { TEMPLATES } from './templates';
 const thcs = () => TEMPLATES.find(t => t.key === 'ck-thcs')!.build();
 
 describe('gói SCORM / bài luyện Web', () => {
-  test('dữ liệu gửi cho học sinh không lộ hướng dẫn chấm tự luận', () => {
+  test('mặc định không lộ hướng dẫn chấm; bật "mở barem" thì có đáp án và từ khóa', () => {
+    const e = thcs();
+    e.sections[0].questions[8].keywords = 'phép đối, nhớ nước';
+    const withBarem = studentData(e, true);
+    expect(withBarem.sections[0].questions[8]).toMatchObject({ keywords: 'phép đối, nhớ nước' });
+    expect(withBarem.sections[0].questions[8].answer).toMatch(/phép đối/);
+    expect(withBarem.minutes).toBe(90);
     const d = studentData(thcs());
     const json = JSON.stringify(d);
     expect(json).not.toContain('0,5 điểm.\\n– Tác dụng'); // barem câu 9
-    expect(json).not.toContain('"answer"');
+    expect(json).not.toContain('"answer":"–');
+    expect(d.sections[0].questions[8].answer).toBe('');
     expect(d.sections[0].questions[0]).toMatchObject({ type: 'tn', options: expect.any(Array) });
   });
 
@@ -34,5 +41,22 @@ describe('gói SCORM / bài luyện Web', () => {
   test('file zip có imsmanifest.xml ở gốc và index.html', async () => {
     const zip = await JSZip.loadAsync(await makeScormZip(thcs()));
     expect(Object.keys(zip.files).sort()).toEqual(['imsmanifest.xml', 'index.html']);
+  });
+
+  test('bài làm Web: đồng hồ đếm ngược, đối chiếu từ khóa, mở barem sau khi nộp', async () => {
+    const { JSDOM } = await import('jsdom');
+    const e = thcs();
+    e.sections[0].questions[8].keywords = 'phép đối, nhớ nước, thương nhà';
+    const dom = new JSDOM(buildPlayerHtml(e, false, true), { runScripts: 'dangerously', pretendToBeVisual: true });
+    const d = dom.window.document;
+    expect(d.getElementById('clock')!.textContent).toBe('90:00');
+    const ta = d.querySelectorAll('textarea')[0] as HTMLTextAreaElement;
+    ta.value = 'Tác giả dùng phép đối để nói nỗi nhớ nước.';
+    ta.dispatchEvent(new dom.window.Event('input'));
+    (d.querySelector('button.btn') as HTMLButtonElement).click();
+    const tag = d.querySelectorAll('.q')[8].querySelector('.kw')!.textContent!;
+    expect(tag).toMatch(/2\/3/);
+    expect(tag).toMatch(/thiếu: thương nhà/);
+    expect(d.querySelectorAll('.q')[8].querySelector('.barem')!.textContent).toMatch(/Chỉ ra phép đối/);
   });
 });

@@ -1,37 +1,62 @@
 import {
-  AlignmentType, BorderStyle, Document, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, WidthType,
+  AlignmentType, BorderStyle, Document, ImageRun, Paragraph, ShadingType, Table, TableCell, TableRow, TabStopType, TextRun, WidthType,
   type IBorderOptions,
 } from 'docx';
 
 // Chuyển các trang in (.paper, do Papers.tsx dựng) sang Word .docx. Định dạng đọc theo class: b, i, center, right, small, pre…
 type Block = Paragraph | Table;
-interface Ctx { bold: boolean; italics: boolean; size?: number; align?: (typeof AlignmentType)[keyof typeof AlignmentType]; indent: number }
+interface Ctx { bold: boolean; italics: boolean; underline?: boolean; size?: number; align?: (typeof AlignmentType)[keyof typeof AlignmentType]; indent: number; firstLine?: number }
 
-const BLOCK = new Set(['DIV', 'P', 'SECTION', 'UL', 'OL', 'LI', 'TABLE', 'H1', 'H2', 'H3']);
+const BLOCK = new Set(['DIV', 'P', 'SECTION', 'UL', 'OL', 'LI', 'TABLE', 'H1', 'H2', 'H3', 'FIGURE', 'FIGCAPTION']);
+const LINES_INDENT = { 'al-left': 0, 'al-indent': 1134, 'al-center': 2000 } as const; // twip
+const LUC_EXTRA = 450; // câu lục thụt vào hơn câu bát
 const PAGE_W = 11906 - 1134 - 850; // A4 trừ lề trái 2 cm, phải 1,5 cm (twip)
+
+function linesIndent(el: Element) {
+  if (el.classList.contains('p-prose')) return 0;
+  if (el.closest('.p-cols td + td, .p-cols td:first-child:not(:only-child)')) return 300;
+  const k = (Object.keys(LINES_INDENT) as (keyof typeof LINES_INDENT)[]).find(c => el.classList.contains(c));
+  return k ? LINES_INDENT[k] : 1700;
+}
 
 function withEl(ctx: Ctx, el: Element): Ctx {
   const c = el.classList;
   const t = el.tagName;
+  const prose = !!el.closest('.p-prose');
   return {
     bold: ctx.bold || c.contains('b') || t === 'STRONG' || t === 'TH',
     italics: ctx.italics || c.contains('i') || t === 'EM',
+    underline: ctx.underline || c.contains('u') || t === 'U',
     size: c.contains('p-lineno') ? 20 : c.contains('small') || c.contains('p-note') ? 23 : ctx.size,
-    align: c.contains('center') || t === 'TH' ? AlignmentType.CENTER : c.contains('right') ? AlignmentType.RIGHT : ctx.align,
-    indent: c.contains('p-lines') ? (el.closest('.p-cols td + td, .p-cols td:first-child:not(:only-child)') ? 400 : 1700)
-      : c.contains('p-opts') ? 280 : ctx.indent,
+    align: c.contains('center') || t === 'TH' ? AlignmentType.CENTER : c.contains('right') ? AlignmentType.RIGHT
+      : c.contains('p-line') && prose ? AlignmentType.BOTH : ctx.align,
+    indent: c.contains('p-lines') ? linesIndent(el) : c.contains('p-luc') ? ctx.indent + LUC_EXTRA : c.contains('p-opts') ? 280 : ctx.indent,
+    firstLine: c.contains('p-line') && prose ? 567 : ctx.firstLine,
   };
 }
 
-function runs(nodes: Node[], ctx: Ctx): TextRun[] {
-  const out: TextRun[] = [];
+const PX_PER_TWIP = 1 / 15;
+function imageRun(img: HTMLImageElement) {
+  const m = img.getAttribute('src')?.match(/^data:image\/(png|jpe?g|gif|bmp);base64,(.*)$/);
+  if (!m) return null;
+  const bin = atob(m[2]);
+  const data = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+  const width = Math.round(PAGE_W * PX_PER_TWIP * (parseFloat(img.style.width) || 60) / 100);
+  const height = Math.round(width * (Number(img.dataset.ratio) || 0.75));
+  const type = m[1] === 'jpeg' || m[1] === 'jpg' ? 'jpg' : m[1] as 'png' | 'gif' | 'bmp';
+  return new ImageRun({ type, data, transformation: { width, height } });
+}
+
+function runs(nodes: Node[], ctx: Ctx): (TextRun | ImageRun)[] {
+  const out: (TextRun | ImageRun)[] = [];
   for (const n of nodes) {
     if (n.nodeType === Node.TEXT_NODE) {
       (n.textContent ?? '').split('\n').forEach((text, i) => {
-        out.push(new TextRun({ text, bold: ctx.bold, italics: ctx.italics, size: ctx.size, break: i > 0 ? 1 : undefined }));
+        out.push(new TextRun({ text, bold: ctx.bold, italics: ctx.italics, underline: ctx.underline ? {} : undefined, size: ctx.size, break: i > 0 ? 1 : undefined }));
       });
     } else if (n instanceof Element) {
       if (n.tagName === 'BR') out.push(new TextRun({ text: '', break: 1 }));
+      else if (n.tagName === 'IMG') { const r = imageRun(n as HTMLImageElement); if (r) out.push(r); }
       else if (n.classList.contains('p-lineno')) out.push(new TextRun({ text: '\t' + n.textContent, size: 20 }));
       else out.push(...runs([...n.childNodes], withEl(ctx, n)));
     }
@@ -39,10 +64,13 @@ function runs(nodes: Node[], ctx: Ctx): TextRun[] {
   return out;
 }
 
+const hasLineNo = (nodes: Node[]) => nodes.some(n => n instanceof Element && n.classList.contains('p-lineno'));
 const para = (nodes: Node[], ctx: Ctx, prefix = '') => new Paragraph({
+  // số dòng canh phải ở lề phải
+  tabStops: hasLineNo(nodes) ? [{ type: TabStopType.RIGHT, position: PAGE_W - (ctx.indent || 0) }] : undefined,
   children: [...(prefix ? [new TextRun({ text: prefix, bold: ctx.bold })] : []), ...runs(nodes, ctx)],
   alignment: ctx.align,
-  indent: ctx.indent ? { left: ctx.indent } : undefined,
+  indent: ctx.indent || ctx.firstLine ? { left: ctx.indent || undefined, firstLine: ctx.firstLine } : undefined,
   spacing: { after: 60 },
 });
 
@@ -56,7 +84,7 @@ function blocks(el: Element, parent: Ctx): Block[] {
   const out: Block[] = [];
   let inline: Node[] = [];
   const flush = () => {
-    if (inline.some(n => n.textContent?.trim())) out.push(para(inline, ctx, prefix));
+    if (inline.some(n => n.textContent?.trim() || (n instanceof Element && n.tagName === 'IMG'))) out.push(para(inline, ctx, prefix));
     inline = [];
   };
   for (const n of el.childNodes) {
@@ -90,6 +118,8 @@ const pct = (td: HTMLTableCellElement) => parseFloat(td.getAttribute('width') ||
 
 // Lấy độ rộng % ghi ở hàng đầu (nếu hàng đầu không gộp ô), phần còn lại chia đều
 function columnWidths(first: HTMLTableRowElement, n: number, total: number) {
+  const cols = [...(first.closest('table')?.querySelectorAll(':scope > colgroup > col') ?? [])];
+  if (cols.length === n) return cols.map(c => Math.floor(total * (parseFloat(c.getAttribute('width') || '') || 100 / n) / 100));
   const cells = [...first.cells];
   if (cells.length !== n || !cells.some(pct)) return Array(n).fill(Math.floor(total / n));
   const fixed = cells.reduce((a, c) => a + pct(c), 0);
@@ -99,7 +129,9 @@ function columnWidths(first: HTMLTableRowElement, n: number, total: number) {
 
 function table(el: HTMLTableElement, parent: Ctx): Table {
   const ruled = el.classList.contains('p-table');
+  const lined = el.classList.contains('p-ruled'); // giấy làm bài: chỉ kẻ dòng ngang
   const b = line(ruled ? BorderStyle.SINGLE : BorderStyle.NONE);
+  const dot: IBorderOptions = { style: BorderStyle.DOTTED, size: 4, color: '808080' };
   const ctx = { ...parent, indent: 0 };
   const rows = [...el.rows];
   const n = gridColumns(rows);
@@ -108,7 +140,8 @@ function table(el: HTMLTableElement, parent: Ctx): Table {
     width: { size: PAGE_W - left, type: WidthType.DXA },
     columnWidths: columnWidths(rows[0], n, PAGE_W - left),
     indent: left ? { size: left, type: WidthType.DXA } : undefined,
-    borders: { top: b, bottom: b, left: b, right: b, insideHorizontal: b, insideVertical: b },
+    borders: lined ? { top: b, bottom: dot, left: b, right: b, insideHorizontal: dot, insideVertical: b }
+      : { top: b, bottom: b, left: b, right: b, insideHorizontal: b, insideVertical: b },
     rows: rows.map(tr => new TableRow({
       children: [...tr.cells].map(td => {
         const w = pct(td);
@@ -126,10 +159,10 @@ function table(el: HTMLTableElement, parent: Ctx): Table {
   });
 }
 
-export function papersToDocx(papers: HTMLElement[]) {
+export function papersToDocx(papers: HTMLElement[], style = { font: 'Times New Roman', size: 13 }) {
   const base: Ctx = { bold: false, italics: false, indent: 0 };
   return new Document({
-    styles: { default: { document: { run: { font: 'Times New Roman', size: 26 } } } },
+    styles: { default: { document: { run: { font: style.font, size: style.size * 2 } } } },
     sections: papers.map(p => ({
       properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 850, bottom: 850, left: 1134, right: 850 } } },
       children: blocks(p, base),

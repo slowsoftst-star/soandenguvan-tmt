@@ -41,7 +41,7 @@ Thanh tịnh trong tiết tháng ba`);
     const msg = r.issues.join('\n');
     expect(msg).toMatch(/Dòng 2: 9 tiếng/);
     expect(msg).toMatch(/Dòng 1 tiếng 6 "trời" – dòng 2 tiếng 6 "cành": không hiệp vần/);
-    expect(msg).toMatch(/Dòng 3 tiếng 2 "tịnh" phải là thanh bằng/);
+    expect(msg).toMatch(/Dòng 3 tiếng 2 "tịnh" theo luật là thanh bằng/);
     expect(msg).not.toMatch(/Dòng 3 tiếng 4/); // "tiết" thanh trắc ở tiếng 4 câu lục là đúng luật
   });
   test('câu bát: tiếng 6 và 8 cùng thanh ngang thì nhắc', () => {

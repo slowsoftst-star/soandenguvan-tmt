@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import 'fake-indexeddb/auto';
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import axe from 'axe-core';
@@ -7,6 +8,7 @@ import App from './App';
 beforeAll(() => {
   // jsdom chưa có showModal/close của <dialog>
   HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  Element.prototype.scrollIntoView = function () {};
   HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new Event('close')); };
 });
 beforeEach(() => { cleanup(); localStorage.clear(); });
@@ -40,37 +42,78 @@ describe('App', () => {
     expect(screen.getAllByText('THU ĐIẾU').length).toBeGreaterThan(0);
   });
 
-  test('Lưu kho rồi thấy đề trong Kho đề', () => {
+  test('Lưu kho rồi thấy đề trong Kho đề (IndexedDB, dạng cây)', async () => {
     openSample();
     fireEvent.click(screen.getByRole('button', { name: /lưu kho/i }));
-    fireEvent.click(screen.getByRole('button', { name: /^kho đề/i }));
-    const dlg = screen.getByRole('dialog', { name: /kho đề của tôi/i });
-    expect(within(dlg).getByText('TN THPT – Thu điếu')).toBeTruthy();
+    await screen.findByText(/Đã lưu “TN THPT – Thu điếu”/);
+    fireEvent.click(screen.getByRole('button', { name: /kho đề/i }));
+    const dlg = screen.getByRole('dialog', { name: /ngân hàng dữ liệu/i });
+    expect(await within(dlg).findByText('TN THPT – Thu điếu')).toBeTruthy();
+    expect(within(dlg).getByText(/📁 Lớp 12/)).toBeTruthy();
   });
 
   test('chọn mẫu khác khi đang soạn: bấm Hủy thì giữ nguyên đề cũ', () => {
     openSample();
     window.confirm = () => false;
-    fireEvent.click(screen.getByRole('button', { name: /mẫu đề/i }));
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /tuyển sinh/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^📚 mẫu đề/i }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /tuyển sinh vào lớp 10/i }));
     expect(screen.getAllByText('THU ĐIẾU').length).toBeGreaterThan(0);
     expect(screen.queryByText('BÁNH TRÔI NƯỚC')).toBeNull();
   });
 
-  test('trình chiếu: chuyển trang bằng phím, A hiện đáp án, Esc thoát', () => {
+  test('chiếu đề: chọn màu nền rồi mở màn chiếu (iframe chứa đề)', () => {
     openSample();
-    fireEvent.click(screen.getByRole('button', { name: /trình chiếu/i }));
-    const show = screen.getByRole('dialog', { name: /trình chiếu đề/i });
-    expect(within(show).getByText('KỲ THI TỐT NGHIỆP TRUNG HỌC PHỔ THÔNG')).toBeTruthy();
-    fireEvent.keyDown(show, { key: 'ArrowRight' });
-    expect(within(show).getByText(/I\. ĐỌC HIỂU – Ngữ liệu/)).toBeTruthy();
-    fireEvent.keyDown(show, { key: 'ArrowRight' });
-    expect(within(show).getByText('Xác định thể thơ của văn bản.')).toBeTruthy();
-    expect(within(show).queryByText(/Gợi ý đáp án/)).toBeNull();
-    fireEvent.keyDown(show, { key: 'a' });
-    expect(within(show).getByText(/thất ngôn bát cú Đường luật\./)).toBeTruthy();
-    fireEvent.keyDown(show, { key: 'Escape' });
-    expect(screen.queryByRole('dialog', { name: /trình chiếu/i })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /chiếu đề/i }));
+    const setup = screen.getByRole('dialog', { name: /chiếu chữa đề/i });
+    fireEvent.click(within(setup).getByRole('radio', { name: /hoa tím/i }));
+    fireEvent.click(within(setup).getByRole('button', { name: /mở trình chiếu ngay/i }));
+    const frame = screen.getByTitle('Trình chiếu') as HTMLIFrameElement;
+    expect(frame.getAttribute('srcdoc')).toContain('Xác định thể thơ của văn bản.');
+    expect(frame.getAttribute('srcdoc')).toContain('data-theme="tim"');
+    fireEvent.click(screen.getByRole('button', { name: /đóng trình chiếu/i }));
+    expect(screen.queryByTitle('Trình chiếu')).toBeNull();
+  });
+
+  test('dán đề Word: bóc tách và mở đề', () => {
+    render(<App />);
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /đóng/i }));
+    fireEvent.click(screen.getByRole('button', { name: /dán đề word/i }));
+    const dlg = screen.getByRole('dialog', { name: /dán đề từ word/i });
+    fireEvent.change(within(dlg).getByRole('textbox'), { target: { value: 'TRƯỜNG THPT A\nKIỂM TRA GIỮA KÌ I\nI. ĐỌC HIỂU (4,0 điểm)\nCâu 1 (4,0 điểm). Nêu chủ đề.\nII. VIẾT (6,0 điểm)\nCâu 1 (6,0 điểm). Viết bài văn.' } });
+    fireEvent.click(within(dlg).getByRole('button', { name: /bóc tách/i }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getAllByText('Nêu chủ đề.').length).toBeGreaterThan(0);
+  });
+
+  test('kiểm định: cảnh báo ngữ liệu quen thuộc trong SGK', () => {
+    openSample();
+    fireEvent.click(screen.getByRole('button', { name: /kiểm định/i }));
+    expect(screen.getByRole('dialog', { name: /kiểm định/i }).textContent).toMatch(/tác phẩm quen thuộc.*Thu điếu/);
+  });
+
+  test('bấm vào câu hỏi trên bản in thì nhảy tới ô soạn câu đó', () => {
+    openSample();
+    const target = screen.getAllByText('Xác định thể thơ của văn bản.').find(el => el.closest('.paper'))!;
+    fireEvent.click(target);
+    expect((document.activeElement as HTMLTextAreaElement).value).toBe('Xác định thể thơ của văn bản.');
+  });
+
+  test('đổi giao diện Sáng → Giấy kem → Tối', () => {
+    openSample();
+    fireEvent.click(screen.getByRole('button', { name: /giao diện: ☀️ sáng/i }));
+    expect(document.documentElement.dataset.theme).toBe('sepia');
+    fireEvent.click(screen.getByRole('button', { name: /giao diện: 📜 giấy kem/i }));
+    expect(document.documentElement.dataset.theme).toBe('dark');
+  });
+
+  test('bài giảng: chọn mẫu, có trang, quay lại soạn đề', () => {
+    openSample();
+    fireEvent.click(screen.getByRole('button', { name: /bài giảng/i }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /đọc hiểu bài thơ/i }));
+    expect(screen.getByRole('group', { name: /trang 1/i })).toBeTruthy();
+    expect(screen.getAllByText(/Phân tích khổ 1/).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: /về soạn đề/i }));
+    expect(screen.getByRole('tab', { name: 'Đề thi' })).toBeTruthy();
   });
 
   test('kiểm tra lục bát cho đoạn Cảnh ngày xuân', () => {
@@ -96,7 +139,7 @@ describe('App', () => {
 });
 
 describe('accessibility các hộp thoại mới', () => {
-  test.each([/quét đề/i, /dẫn chứng/i, /trình chiếu/i])('%s: axe 0 vi phạm', async name => {
+  test.each([/quét ảnh/i, /dẫn chứng/i, /chiếu đề/i, /kiểm định/i, /^⬇ xuất/i, /bắt đầu/i, /^🤖 ai văn/i])('%s: axe 0 vi phạm', async name => {
     openSample();
     fireEvent.click(screen.getByRole('button', { name }));
     const res = await axe.run(document.body, { runOnly: ['wcag2a', 'wcag2aa'], rules: { 'color-contrast': { enabled: false } } });

@@ -1,5 +1,5 @@
 import type { Exam, Level, Question, Section } from '../types';
-import { newQuestion, uid } from './exam';
+import { blankPassage, newQuestion, uid } from './exam';
 
 // Ngữ liệu chỉ dùng tác phẩm đã hết thời hạn bảo hộ (tác giả mất trên 50 năm). Câu hỏi, đáp án do TMT-VĂN tự soạn.
 
@@ -81,7 +81,8 @@ export const TEMPLATES: Template[] = [
     build: () => ({
       id: uid(), name: 'TN THPT – Thu điếu', maxScore: 10,
       header: { ...header('KỲ THI TỐT NGHIỆP TRUNG HỌC PHỔ THÔNG', 'LỚP 12', '120 phút'), school: 'ĐỀ THAM KHẢO' },
-      passage: { genre: 'Thơ', title: 'THU ĐIẾU', body: THU_DIEU, source: 'Nguyễn Khuyến, Thu điếu', note: 'Nguyễn Khuyến (1835 – 1909), hiệu Quế Sơn, quê ở làng Yên Đổ, nay thuộc tỉnh Ninh Bình; được mệnh danh là "nhà thơ của làng cảnh Việt Nam".', columns: 1, numbered: false },
+      passage: { ...blankPassage(), genre: 'Thơ', title: 'THU ĐIẾU', body: THU_DIEU, source: 'Nguyễn Khuyến, Thu điếu', note: 'Nguyễn Khuyến (1835 – 1909), hiệu Quế Sơn, quê ở làng Yên Đổ, nay thuộc tỉnh Ninh Bình; được mệnh danh là "nhà thơ của làng cảnh Việt Nam".' },
+      passage2: null, images: [], style: { font: 'Times New Roman', size: 13 },
       sections: [
         sec('I. ĐỌC HIỂU', 'Thơ trung đại (thất ngôn bát cú)', 'Đọc văn bản sau và thực hiện các yêu cầu:', [
           tl('Xác định thể thơ của văn bản.', 0.5, 'B', 'Nhận biết thể thơ thất ngôn bát cú Đường luật.',
@@ -111,7 +112,8 @@ export const TEMPLATES: Template[] = [
     build: () => ({
       id: uid(), name: 'Cuối kì THCS – Qua Đèo Ngang', maxScore: 10,
       header: header('KIỂM TRA CUỐI HỌC KÌ I', 'LỚP 8', '90 phút'),
-      passage: { genre: 'Thơ', title: 'QUA ĐÈO NGANG', body: DEO_NGANG, source: 'Bà Huyện Thanh Quan, Qua Đèo Ngang', note: 'Bà Huyện Thanh Quan, tên thật là Nguyễn Thị Hinh, sống ở thế kỉ XIX, quê ở làng Nghi Tàm, Hà Nội.', columns: 1, numbered: false },
+      passage: { ...blankPassage(), genre: 'Thơ', title: 'QUA ĐÈO NGANG', body: DEO_NGANG, source: 'Bà Huyện Thanh Quan, Qua Đèo Ngang', note: 'Bà Huyện Thanh Quan, tên thật là Nguyễn Thị Hinh, sống ở thế kỉ XIX, quê ở làng Nghi Tàm, Hà Nội.' },
+      passage2: null, images: [], style: { font: 'Times New Roman', size: 13 },
       sections: [
         sec('I. ĐỌC HIỂU', 'Thơ thất ngôn bát cú Đường luật', 'Đọc văn bản sau và thực hiện các yêu cầu từ câu 1 đến câu 10:', [
           tn('Bài thơ được viết theo thể thơ nào?', ['Thất ngôn tứ tuyệt', 'Thất ngôn bát cú Đường luật', 'Lục bát', 'Song thất lục bát'], 1, 'B', 'Nhận biết thể thơ.'),
@@ -148,7 +150,8 @@ e. Sáng tạo: 0,5 điểm`),
     build: () => ({
       id: uid(), name: 'Cuối kì THPT – Cảnh ngày xuân', maxScore: 10,
       header: header('KIỂM TRA CUỐI HỌC KÌ II', 'LỚP 10', '90 phút'),
-      passage: { genre: 'Thơ', title: 'CẢNH NGÀY XUÂN', body: NGAY_XUAN, source: 'Nguyễn Du, Truyện Kiều', note: 'Đoạn trích nằm ở phần đầu Truyện Kiều, miêu tả cảnh chị em Thúy Kiều đi chơi xuân trong tiết Thanh minh.', columns: 2, numbered: true },
+      passage: { ...blankPassage(), genre: 'Thơ', title: 'CẢNH NGÀY XUÂN', body: NGAY_XUAN, source: 'Nguyễn Du, Truyện Kiều', note: 'Đoạn trích nằm ở phần đầu Truyện Kiều, miêu tả cảnh chị em Thúy Kiều đi chơi xuân trong tiết Thanh minh.', columns: 2, numbering: 'every5' },
+      passage2: null, images: [], style: { font: 'Times New Roman', size: 13 },
       sections: [
         sec('I. ĐỌC HIỂU', 'Truyện thơ Nôm', 'Đọc đoạn trích sau và thực hiện các yêu cầu:', [
           tl('Đoạn trích được viết theo thể thơ nào?', 0.5, 'B', 'Nhận biết thể thơ lục bát.', 'Thể thơ lục bát: 0,5 điểm.'),
@@ -177,7 +180,8 @@ e. Sáng tạo: 0,5 điểm`),
     build: () => ({
       id: uid(), name: 'Tuyển sinh 10 – Bánh trôi nước', maxScore: 10,
       header: header('KỲ THI TUYỂN SINH VÀO LỚP 10 THPT', 'Dành cho thí sinh lớp 9', '120 phút'),
-      passage: { genre: 'Thơ', title: 'BÁNH TRÔI NƯỚC', body: BANH_TROI, source: 'Hồ Xuân Hương, Bánh trôi nước', note: 'Hồ Xuân Hương (cuối thế kỉ XVIII – đầu thế kỉ XIX) được mệnh danh là "Bà chúa thơ Nôm".', columns: 1, numbered: false },
+      passage: { ...blankPassage(), genre: 'Thơ', title: 'BÁNH TRÔI NƯỚC', body: BANH_TROI, source: 'Hồ Xuân Hương, Bánh trôi nước', note: 'Hồ Xuân Hương (cuối thế kỉ XVIII – đầu thế kỉ XIX) được mệnh danh là "Bà chúa thơ Nôm".' },
+      passage2: null, images: [], style: { font: 'Times New Roman', size: 13 },
       sections: [
         sec('I. ĐỌC HIỂU', 'Thơ Nôm Đường luật (thất ngôn tứ tuyệt)', 'Đọc văn bản sau và thực hiện các yêu cầu:', [
           tl('Xác định thể thơ và phương thức biểu đạt chính của bài thơ.', 1, 'B', 'Nhận biết thể thơ, phương thức biểu đạt.',
@@ -202,7 +206,8 @@ e. Sáng tạo: 0,5 điểm`),
     level: 'THPT', kind: 'khung',
     build: () => ({
       id: uid(), name: 'Đề mới THPT', maxScore: 10, header: header('KIỂM TRA CUỐI HỌC KÌ I', 'LỚP 11', '90 phút'),
-      passage: { genre: 'Thơ', title: '', body: '', source: '', note: '', columns: 1, numbered: false },
+      passage: { ...blankPassage(), genre: 'Thơ', title: '', body: '', source: '', note: '' },
+      passage2: null, images: [], style: { font: 'Times New Roman', size: 13 },
       sections: [
         sec('I. ĐỌC HIỂU', 'Đọc hiểu văn bản', 'Đọc văn bản sau và thực hiện các yêu cầu:', [...blank(2, 0.5, 'B'), ...blank(2, 1, 'H'), ...blank(1, 1, 'VD')]),
         sec('II. VIẾT', 'Viết đoạn văn; bài văn nghị luận', '', [...blank(1, 2, 'VD'), ...blank(1, 4, 'VD')]),
@@ -214,7 +219,8 @@ e. Sáng tạo: 0,5 điểm`),
     level: 'THCS', kind: 'khung',
     build: () => ({
       id: uid(), name: 'Đề mới THCS', maxScore: 10, header: header('KIỂM TRA GIỮA HỌC KÌ I', 'LỚP 6', '90 phút'),
-      passage: { genre: 'Truyện', title: '', body: '', source: '', note: '', columns: 1, numbered: false },
+      passage: { ...blankPassage(), genre: 'Truyện', title: '', body: '', source: '', note: '' },
+      passage2: null, images: [], style: { font: 'Times New Roman', size: 13 },
       sections: [
         sec('I. ĐỌC HIỂU', 'Đọc hiểu văn bản', 'Đọc văn bản sau và thực hiện các yêu cầu:', [...blankTn(4, 'B'), ...blankTn(4, 'H'), ...blank(1, 1, 'H'), ...blank(1, 1, 'VD')]),
         sec('II. VIẾT', 'Viết bài văn', '', blank(1, 4, 'VD')),
@@ -226,11 +232,39 @@ e. Sáng tạo: 0,5 điểm`),
     level: 'THPT', kind: 'khung',
     build: () => ({
       id: uid(), name: 'Đề HSG', maxScore: 20, header: header('KỲ THI CHỌN HỌC SINH GIỎI CẤP TỈNH', 'LỚP 12', '180 phút'),
-      passage: { genre: 'Văn bản nghị luận', title: '', body: '', source: '', note: '', columns: 1, numbered: false },
+      passage: { ...blankPassage(), genre: 'Văn bản nghị luận', title: '', body: '', source: '', note: '' },
+      passage2: null, images: [], style: { font: 'Times New Roman', size: 13 },
       sections: [
         sec('Câu 1', 'Nghị luận xã hội', '', blank(1, 8, 'VD')),
         sec('Câu 2', 'Nghị luận văn học', '', blank(1, 12, 'VD')),
       ],
+    }),
+  },
+  {
+    key: 'khung-15p', name: 'Khung trống · Kiểm tra 15 phút', desc: 'Đọc hiểu ngắn 3 câu (3 + 3 + 4 điểm).',
+    level: 'THCS', kind: 'khung',
+    build: () => ({
+      id: uid(), name: 'Kiểm tra 15 phút', maxScore: 10, header: header('KIỂM TRA 15 PHÚT', 'LỚP 7', '15 phút'),
+      passage: { ...blankPassage(), genre: 'Thơ' }, passage2: null, images: [], style: { font: 'Times New Roman', size: 13 },
+      sections: [sec('I. ĐỌC HIỂU', 'Đọc hiểu văn bản', 'Đọc văn bản sau và trả lời câu hỏi:', [...blank(1, 3, 'B'), ...blank(1, 3, 'H'), ...blank(1, 4, 'VD')])],
+    }),
+  },
+  {
+    key: 'khung-chuyen', name: 'Khung trống · Tuyển sinh 10 chuyên Văn', desc: 'Câu 1 nghị luận xã hội 4 điểm, câu 2 nghị luận văn học 6 điểm.',
+    level: 'THCS', kind: 'khung',
+    build: () => ({
+      id: uid(), name: 'Đề chuyên Văn', maxScore: 10, header: header('KỲ THI TUYỂN SINH VÀO LỚP 10 CHUYÊN – MÔN CHUYÊN NGỮ VĂN', 'Dành cho thí sinh lớp 9', '150 phút'),
+      passage: { ...blankPassage(), genre: 'Văn bản nghị luận' }, passage2: null, images: [], style: { font: 'Times New Roman', size: 13 },
+      sections: [sec('Câu 1', 'Nghị luận xã hội', '', blank(1, 4, 'VD')), sec('Câu 2', 'Nghị luận văn học', '', blank(1, 6, 'VD'))],
+    }),
+  },
+  {
+    key: 'khung-viet', name: 'Khung trống · Đề viết (bài văn)', desc: 'Một đề viết bài văn 10 điểm, dùng cho bài viết giữa/cuối kì.',
+    level: 'THPT', kind: 'khung',
+    build: () => ({
+      id: uid(), name: 'Đề viết', maxScore: 10, header: header('BÀI VIẾT SỐ 1', 'LỚP 10', '90 phút'),
+      passage: blankPassage(), passage2: null, images: [], style: { font: 'Times New Roman', size: 13 },
+      sections: [sec('VIẾT', 'Viết bài văn', '', blank(1, 10, 'VD'))],
     }),
   },
 ];

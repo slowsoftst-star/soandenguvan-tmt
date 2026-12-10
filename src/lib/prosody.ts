@@ -52,7 +52,7 @@ export function checkLucBat(text: string) {
     if (l.count !== l.expect) issues.push(`Dòng ${l.no}: ${l.count} tiếng (câu ${l.expect === 6 ? 'lục' : 'bát'} cần ${l.expect}).`);
     for (const [k, want] of Object.entries(RULES[l.expect])) {
       const w = l.words[Number(k) - 1];
-      if (w && tone(w) !== want) issues.push(`${at(l, Number(k))} phải là ${TONE_NAME[want]}.`);
+      if (w && tone(w) !== want) issues.push(`${at(l, Number(k))} theo luật là ${TONE_NAME[want]} (có thể là biến thể).`);
     }
     if (l.expect === 8 && l.words[5] && l.words[7] && tone(l.words[5]) === 'B' && tone(l.words[7]) === 'B' && isHuyen(l.words[5]) === isHuyen(l.words[7])) {
       issues.push(`Dòng ${l.no}: tiếng 6 "${l.words[5]}" và tiếng 8 "${l.words[7]}" cùng thanh ${isHuyen(l.words[5]) ? 'huyền' : 'ngang'}; nên một huyền, một ngang.`);

@@ -219,6 +219,9 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 .evi { list-style: none; padding: 0; margin: 0 0 12px; }
 .evi li { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
 .evi p { margin: 4px 0; line-height: 1.55; }
+.tag-sgk, .tag-new { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: .75rem; font-weight: 600; }
+.tag-sgk { background: #fef3c7; color: #78350f; }
+.tag-new { background: #dcfce7; color: #14532d; }
 .btn.push { margin-left: auto; }
 .lb { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: #f9fafb; border: 1px solid var(--line); }
 .lb ul { margin: 4px 0; padding-left: 20px; }

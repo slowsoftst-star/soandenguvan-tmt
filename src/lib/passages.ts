@@ -213,6 +213,140 @@ Tuy vậy, trải nghiệm không có nghĩa là liều lĩnh hay chạy theo nh
   { key: 'nl-mang-xh', title: 'SỐNG ẢO VÀ SỐNG THẬT', author: 'TMT-VĂN', level: 'THPT', genre: 'Văn bản nghị luận', source: SELF, body: `Mạng xã hội mở ra cho người trẻ một không gian rộng lớn để kết nối, học hỏi và thể hiện bản thân. Thế nhưng, khi số lượt thích trở thành thước đo giá trị, nhiều người bắt đầu sống cho hình ảnh hơn là sống cho chính mình.
 Sống thật không có nghĩa là quay lưng với công nghệ. Sống thật là biết dùng mạng xã hội như một công cụ, chứ không để nó điều khiển cảm xúc và thời gian của mình. Một bức ảnh đẹp không thể thay thế một buổi trò chuyện ấm áp; một dòng trạng thái không thể thay thế một hành động tử tế ngoài đời.
 Mỗi người trẻ hãy tự đặt cho mình giới hạn: biết khi nào cần đăng nhập và khi nào cần đặt điện thoại xuống để nhìn vào đôi mắt của người bên cạnh.` },
+  // —— Bổ sung v2.1: ưu tiên tác phẩm ngoài SGK Ngữ văn KNTT, đã đối chiếu với nguồn công khai ——
+  { key: 'thu-am', title: 'THU ẨM', author: 'Nguyễn Khuyến', level: 'THCS & THPT', genre: 'Thơ', source: 'Nguyễn Khuyến, Thu ẩm', body: `Năm gian nhà cỏ thấp le te,
+Ngõ tối đêm sâu đóm lập lòe.
+Lưng giậu phất phơ màu khói nhạt,
+Làn ao lóng lánh bóng trăng loe.
+Da trời ai nhuộm mà xanh ngắt?
+Mắt lão không vầy cũng đỏ hoe.
+Rượu tiếng rằng hay, hay chả mấy,
+Độ năm ba chén đã say nhè.`, note: 'Bài thứ ba trong chùm thơ thu của Nguyễn Khuyến (cùng Thu điếu, Thu vịnh). Có dị bản "đêm khuya", "hay chẳng mấy", "dăm ba chén".' },
+  { key: 'chieu-hom', title: 'CHIỀU HÔM NHỚ NHÀ', author: 'Bà Huyện Thanh Quan', level: 'THCS & THPT', genre: 'Thơ', source: 'Bà Huyện Thanh Quan, Chiều hôm nhớ nhà', body: `Chiều trời bảng lảng bóng hoàng hôn,
+Tiếng ốc xa đưa vẳng trống đồn.
+Gác mái ngư ông về viễn phố,
+Gõ sừng mục tử lại cô thôn.
+Ngàn mai gió cuốn chim bay mỏi,
+Dặm liễu sương sa khách bước dồn.
+Kẻ chốn Chương Đài người lữ thứ,
+Lấy ai mà kể nỗi hàn ôn?`, note: 'Bà Huyện Thanh Quan (thế kỉ XIX), tên thật Nguyễn Thị Hinh. Có dị bản "lẫn trống đồn", "vẳng trống dồn".' },
+  { key: 'thang-long', title: 'THĂNG LONG THÀNH HOÀI CỔ', author: 'Bà Huyện Thanh Quan', level: 'THPT', genre: 'Thơ', source: 'Bà Huyện Thanh Quan, Thăng Long thành hoài cổ', body: `Tạo hóa gây chi cuộc hí trường,
+Đến nay thấm thoắt mấy tinh sương.
+Lối xưa xe ngựa hồn thu thảo,
+Nền cũ lâu đài bóng tịch dương.
+Đá vẫn trơ gan cùng tuế nguyệt,
+Nước còn cau mặt với tang thương.
+Ngàn năm gương cũ soi kim cổ,
+Cảnh đấy người đây luống đoạn trường.`, note: 'Bài thơ hoài cổ viết về kinh thành Thăng Long xưa.' },
+  { key: 'di-thi', title: 'ĐI THI TỰ VỊNH', author: 'Nguyễn Công Trứ', level: 'THPT', genre: 'Thơ', source: 'Nguyễn Công Trứ, Đi thi tự vịnh', body: `Đi không, há lẽ trở về không?
+Cái nợ cầm thư phải trả xong.
+Rắp mượn điền viên vui tuế nguyệt,
+Trót đem thân thế hẹn tang bồng.
+Đã mang tiếng ở trong trời đất,
+Phải có danh gì với núi sông.
+Trong cuộc trần ai, ai dễ biết?
+Rồi ra mới rõ mặt anh hùng.`, note: 'Nguyễn Công Trứ (1778 – 1858), hiệu Hi Văn, nhà thơ có "chí làm trai" và lối sống ngất ngưởng.' },
+  { key: 'dap-da', title: 'ĐẬP ĐÁ Ở CÔN LÔN', author: 'Phan Châu Trinh', level: 'THCS & THPT', genre: 'Thơ', source: 'Phan Châu Trinh, Đập đá ở Côn Lôn', body: `Làm trai đứng giữa đất Côn Lôn,
+Lừng lẫy làm cho lở núi non.
+Xách búa đánh tan năm bảy đống,
+Ra tay đập bể mấy trăm hòn.
+Tháng ngày bao quản thân sành sỏi,
+Mưa nắng càng bền dạ sắt son.
+Những kẻ vá trời khi lỡ bước,
+Gian nan chi kể việc con con!`, note: 'Phan Châu Trinh (1872 – 1926) viết bài thơ khi bị đày ra Côn Đảo (1908). Bốn dòng cuối cần đối chiếu bản in trước khi dùng cho đề chính thức.' },
+  { key: 'muon-lam-cuoi', title: 'MUỐN LÀM THẰNG CUỘI', author: 'Tản Đà', level: 'THCS & THPT', genre: 'Thơ', source: 'Tản Đà, Muốn làm thằng Cuội', body: `Đêm thu buồn lắm chị Hằng ơi!
+Trần thế em nay chán nửa rồi.
+Cung quế đã ai ngồi đó chửa?
+Cành đa xin chị nhắc lên chơi.
+Có bầu có bạn, can chi tủi,
+Cùng gió cùng mây, thế mới vui.
+Rồi cứ mỗi năm rằm tháng tám,
+Tựa nhau trông xuống thế gian cười.`, note: 'Tản Đà (1889 – 1939), tên thật Nguyễn Khắc Hiếu, gạch nối giữa thơ trung đại và Thơ mới.' },
+  { key: 'the-non-nuoc', title: 'THỀ NON NƯỚC (trích)', author: 'Tản Đà', level: 'THPT', genre: 'Thơ', layout: 'lucbat', source: 'Tản Đà, Thề non nước', body: `Nước non nặng một lời thề,
+Nước đi đi mãi không về cùng non.
+Nhớ lời “nguyện nước thề non”,
+Nước đi chưa lại non còn đứng không.
+Non cao những ngóng cùng trông,
+Suối khô dòng lệ chờ mong tháng ngày.
+Xương mai một nắm hao gầy,
+Tóc mây một mái đã đầy tuyết sương.
+Trời tây ngả bóng tà dương,
+Càng phơi vẻ ngọc nét vàng phôi pha.
+Non cao tuổi vẫn chưa già,
+Non thời nhớ nước, nước mà quên non.`, note: 'Tản Đà (1889 – 1939). Bản in xưa ghi "nhời" thay cho "lời".' },
+  { key: 'ca-dao-than-than', title: 'CA DAO THAN THÂN', author: 'Ca dao Việt Nam', level: 'THCS', genre: 'Thơ', layout: 'lucbat', source: 'Ca dao Việt Nam', body: `Thân em như tấm lụa đào,
+Phất phơ giữa chợ biết vào tay ai.
+Thân em như hạt mưa sa,
+Hạt vào đài các, hạt ra ruộng cày.
+Thân em như củ ấu gai,
+Ruột trong thì trắng, vỏ ngoài thì đen.
+Ai ơi nếm thử mà xem,
+Nếm ra mới biết rằng em ngọt bùi.` },
+  { key: 'ca-dao-lao-dong', title: 'CA DAO VỀ LAO ĐỘNG', author: 'Ca dao Việt Nam', level: 'THCS', genre: 'Thơ', layout: 'lucbat', source: 'Ca dao Việt Nam', body: `Cày đồng đang buổi ban trưa,
+Mồ hôi thánh thót như mưa ruộng cày.
+Ai ơi bưng bát cơm đầy,
+Dẻo thơm một hạt, đắng cay muôn phần.
+Người ta đi cấy lấy công,
+Tôi nay đi cấy còn trông nhiều bề.
+Trông trời, trông đất, trông mây,
+Trông mưa, trông nắng, trông ngày, trông đêm.
+Trông cho chân cứng đá mềm,
+Trời yên biển lặng mới yên tấm lòng.` },
+  { key: 'ca-dao-nam-bo', title: 'CA DAO NAM BỘ', author: 'Ca dao Việt Nam', level: 'THCS', genre: 'Thơ', layout: 'lucbat', source: 'Ca dao Nam Bộ', body: `Cần Thơ gạo trắng nước trong,
+Ai đi đến đó lòng không muốn về.
+Ví dầu cầu ván đóng đinh,
+Cầu tre lắc lẻo gập ghềnh khó đi.
+Chiều chiều ra đứng bờ sông,
+Muốn về quê mẹ mà không có đò.`, note: 'Ca dao Nam Bộ, có nhiều dị bản theo vùng.' },
+  { key: 'thu-gui-hs', title: 'THƯ GỬI CÁC HỌC SINH (trích)', author: 'Hồ Chí Minh', level: 'THCS', genre: 'Văn bản nghị luận', source: 'Hồ Chí Minh, Thư gửi các học sinh (tháng 9 – 1945)', body: `Các em học sinh,
+Ngày hôm nay là ngày khai trường đầu tiên ở nước Việt Nam Dân chủ Cộng hòa. Tôi đã tưởng tượng thấy trước mắt cái cảnh nhộn nhịp tưng bừng của ngày tựu trường ở khắp các nơi. Các em hết thảy đều vui vẻ vì sau mấy tháng giời nghỉ học, sau bao nhiêu cuộc chuyển biến khác thường, các em lại được gặp thầy gặp bạn. Nhưng sung sướng hơn nữa, từ giờ phút này giở đi các em bắt đầu được nhận một nền giáo dục hoàn toàn Việt Nam.
+(…)
+Sau 80 năm giời nô lệ làm cho nước nhà bị yếu hèn, ngày nay chúng ta cần phải xây dựng lại cơ đồ mà tổ tiên đã để lại cho chúng ta, làm sao cho chúng ta theo kịp các nước khác trên hoàn cầu. Trong công cuộc kiến thiết đó, nước nhà trông mong, chờ đợi ở các em rất nhiều. Non sông Việt Nam có trở nên tươi đẹp hay không, dân tộc Việt Nam có bước tới đài vinh quang để sánh vai với các cường quốc năm châu được hay không, chính là nhờ một phần lớn ở công học tập của các em.`, note: 'Thư Chủ tịch Hồ Chí Minh gửi học sinh nhân ngày khai trường đầu tiên của nước Việt Nam Dân chủ Cộng hòa (tháng 9 – 1945). Văn bản có trong sách Tiếng Việt 5.' },
+  { key: 'loi-keu-goi', title: 'LỜI KÊU GỌI TOÀN QUỐC KHÁNG CHIẾN', author: 'Hồ Chí Minh', level: 'THCS & THPT', genre: 'Văn bản nghị luận', source: 'Hồ Chí Minh, Lời kêu gọi toàn quốc kháng chiến (19 – 12 – 1946)', body: `Hỡi đồng bào toàn quốc!
+Chúng ta muốn hòa bình, chúng ta phải nhân nhượng. Nhưng chúng ta càng nhân nhượng, thực dân Pháp càng lấn tới, vì chúng quyết tâm cướp nước ta lần nữa!
+Không! Chúng ta thà hy sinh tất cả, chứ nhất định không chịu mất nước, nhất định không chịu làm nô lệ.
+Hỡi đồng bào! Chúng ta phải đứng lên!
+Bất kỳ đàn ông, đàn bà, bất kỳ người già, người trẻ, không chia tôn giáo, đảng phái, dân tộc. Hễ là người Việt Nam thì phải đứng lên đánh thực dân Pháp để cứu Tổ quốc. Ai có súng dùng súng. Ai có gươm dùng gươm, không có gươm thì dùng cuốc, thuổng, gậy gộc. Ai cũng phải ra sức chống thực dân Pháp cứu nước.
+Hỡi anh em binh sĩ, tự vệ, dân quân! Giờ cứu nước đã đến. Ta phải hy sinh đến giọt máu cuối cùng, để giữ gìn đất nước.
+Dù phải gian lao kháng chiến, nhưng với một lòng kiên quyết hy sinh, thắng lợi nhất định về dân tộc ta!
+Việt Nam độc lập và thống nhất muôn năm!
+Kháng chiến thắng lợi muôn năm!`, note: 'Viết đêm 19 – 12 – 1946, phát trên Đài Tiếng nói Việt Nam sáng 20 – 12 – 1946.' },
+  { key: 'tr-xe-dap', title: 'CHIẾC XE ĐẠP CŨ', author: 'TMT-VĂN', level: 'THCS', genre: 'Truyện', source: SELF, body: `Năm lên lớp sáu, Nam được ba dắt về một chiếc xe đạp cũ. Sơn đã tróc từng mảng, yên xe vá chằng vá đụp, mỗi lần đạp lại kêu "lạch cạch" như tiếng ho của ông nội. Bạn bè trong lớp đi xe điện, có đứa còn được mẹ đưa đón bằng xe hơi. Nam xấu hổ, sáng nào cũng dắt xe vào tận góc khuất nhất của nhà xe.
+Một chiều mưa lớn, nước ngập lưng bánh xe. Xe điện của Huy chết máy giữa đường, cậu đứng co ro dưới mái hiên. Nam ngập ngừng một lúc rồi bảo: "Lên đây, tớ chở về." Chiếc xe cũ rên rỉ, nhưng cứ thế lầm lũi lăn qua từng vũng nước.
+Tối ấy, Nam ngồi lau xe thật kĩ. Ba đi ngang, chỉ cười: "Xe cũ mà chân khỏe thì vẫn đi xa, con ạ." Nam không đáp, chỉ khẽ tra thêm chút dầu vào sợi xích. Lần đầu tiên, cậu thấy tiếng "lạch cạch" nghe sao mà thân thuộc.` },
+  { key: 'ki-mua-nuoc', title: 'MÙA NƯỚC NỔI Ở QUÊ NGOẠI', author: 'TMT-VĂN', level: 'THCS & THPT', genre: 'Kí', source: SELF, body: `Tháng tám âm lịch, nước từ thượng nguồn đổ về, đồng ruộng quê ngoại tôi hóa thành một biển nước mênh mông. Người ta không gọi đó là lũ mà gọi bằng cái tên hiền lành: mùa nước nổi.
+Sáng sớm, tôi theo ngoại ra thăm lưới. Chiếc xuồng ba lá rẽ nước êm ru, hai bên là những bông điên điển vàng rực như ai rắc nắng lên mặt nước. Ngoại gỡ từng con cá linh còn giãy đành đạch, miệng cười móm mém: "Nước lên thì cá về, trời không bỏ ai đâu con."
+Chiều xuống, cả xóm quây quần bên nồi canh chua bông điên điển. Ánh đèn dầu chập chờn trên mặt nước, tiếng ếch nhái kêu ran. Tôi chợt hiểu vì sao người miền Tây không sợ nước: họ đã học cách sống thuận theo con nước, như cây lúa, như con cá, như chính dòng sông.` },
+  { key: 'kich-xin-loi', title: 'LỜI XIN LỖI (cảnh kịch ngắn)', author: 'TMT-VĂN', level: 'THCS & THPT', genre: 'Kịch', source: SELF, body: `(Giờ ra chơi. Sân trường. Lan ngồi một mình trên ghế đá, tay cầm cuốn vở bị rách bìa. Mai rụt rè bước tới.)
+MAI: Lan… tớ ngồi đây được không?
+LAN: (không ngẩng lên) Ghế của trường mà, ai cấm.
+MAI: (ngồi xuống, im lặng một lúc) Hôm qua… tớ không cố ý làm rách vở cậu. Tớ chỉ đùa thôi.
+LAN: Đùa? Cả lớp cười. Cậu có biết đó là cuốn vở mẹ tớ bọc cho trước khi đi làm xa không?
+MAI: (cúi đầu) Tớ… tớ không biết. (Lấy trong cặp ra một tờ giấy bọc mới và cuộn băng dính.) Tớ mua cái này. Để tớ bọc lại cho cậu nhé.
+LAN: (nhìn Mai, giọng dịu xuống) Bọc lại thì được. Nhưng lần sau đừng đùa kiểu đó nữa.
+MAI: Ừ. Tớ hứa. Xin lỗi cậu, thật lòng đấy.
+(Tiếng trống vào lớp. Hai bạn cùng cúi xuống bọc cuốn vở. Đèn tắt dần.)` },
+  { key: 'tt-ai-hoc-tap', title: 'DÙNG TRÍ TUỆ NHÂN TẠO TRONG HỌC TẬP: NÊN VÀ KHÔNG NÊN', author: 'TMT-VĂN', level: 'THCS & THPT', genre: 'Văn bản thông tin', source: SELF, body: `Trí tuệ nhân tạo (AI) tạo sinh là các chương trình có thể trả lời câu hỏi, viết đoạn văn, tóm tắt tài liệu hay gợi ý lời giải. Dùng đúng cách, AI là một người trợ giảng kiên nhẫn; dùng sai cách, nó khiến người học lười suy nghĩ.
+Nên:
+– Dùng AI để giải thích lại một khái niệm khó bằng nhiều cách khác nhau.
+– Nhờ AI đặt câu hỏi kiểm tra sau khi tự học xong một bài.
+– Kiểm chứng mọi thông tin AI đưa ra bằng sách giáo khoa hoặc nguồn tin cậy.
+Không nên:
+– Chép nguyên văn bài làm do AI viết rồi nộp như bài của mình.
+– Đưa thông tin cá nhân (họ tên, địa chỉ, ảnh, mật khẩu) vào ô trò chuyện.
+– Tin tuyệt đối vào câu trả lời của AI, vì AI có thể "bịa" ra số liệu, tên sách hay trích dẫn không có thật.
+Nguyên tắc chung: AI giúp ta học nhanh hơn, nhưng không thể học thay ta.` },
+  { key: 'tt-dieu-giay', title: 'CÁCH LÀM MỘT CHIẾC DIỀU GIẤY', author: 'TMT-VĂN', level: 'THCS', genre: 'Văn bản thông tin', source: SELF, body: `Chuẩn bị: một tờ giấy bóng kính hoặc giấy báo khổ lớn, hai thanh tre mảnh (một thanh dài khoảng 60 cm, một thanh dài khoảng 50 cm), chỉ, keo dán, kéo và một cuộn dây dài.
+Bước 1. Đặt hai thanh tre vuông góc thành hình chữ thập; điểm giao cách đầu thanh dài khoảng một phần tư chiều dài. Buộc chặt bằng chỉ.
+Bước 2. Căng một vòng chỉ nối bốn đầu thanh tre để tạo khung hình thoi.
+Bước 3. Đặt khung lên giấy, cắt giấy rộng hơn khung khoảng 2 cm, gấp mép và dán chặt vào vòng chỉ.
+Bước 4. Buộc dây "lèo" vào hai điểm trên thanh dọc, rồi nối với cuộn dây thả.
+Bước 5. Làm đuôi diều bằng một dải giấy dài để diều bay thăng bằng.
+Lưu ý: chỉ thả diều ở bãi đất trống, tránh xa đường dây điện và đường giao thông.` },
+  { key: 'nl-tu-hoc', title: 'TỰ HỌC – CHÌA KHÓA CỦA THỜI ĐẠI SỐ', author: 'TMT-VĂN', level: 'THCS & THPT', genre: 'Văn bản nghị luận', source: SELF, body: `Chưa bao giờ tri thức lại dễ tìm như bây giờ. Chỉ với một chiếc điện thoại, học sinh có thể xem bài giảng của những thầy cô giỏi, đọc sách điện tử, tra cứu mọi khái niệm trong vài giây. Thế nhưng, tri thức dễ tìm không có nghĩa là dễ có. Giữa "biết chỗ tìm" và "thật sự hiểu" là một khoảng cách chỉ có tự học mới lấp đầy được.
+Tự học là khi người học chủ động đặt mục tiêu, tự tìm tài liệu, tự kiểm tra mình và kiên trì sửa sai. Người biết tự học không chờ thầy cô giao bài mới bắt đầu học, cũng không bỏ cuộc khi gặp bài khó. Họ coi mỗi câu hỏi chưa có lời giải là một lời mời khám phá.
+Có người cho rằng đã có trí tuệ nhân tạo trả lời mọi câu hỏi thì cần gì tự học. Thực ra, càng nhiều công cụ hỗ trợ, con người càng cần năng lực tự học để biết hỏi đúng, biết chọn lọc và biết nghi ngờ những câu trả lời sai.
+Bởi vậy, hãy bắt đầu từ những việc nhỏ: mỗi ngày dành ba mươi phút đọc một điều mới, ghi lại một câu hỏi và tự tìm lời đáp. Tự học không làm ta giỏi lên trong một ngày, nhưng sẽ làm ta khác đi sau một năm.` },
 ];
 
 export const toPassage = (x: PassageItem): Passage => {

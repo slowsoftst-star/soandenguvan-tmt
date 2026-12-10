@@ -88,7 +88,18 @@ describe('App', () => {
   test('kiểm định: cảnh báo ngữ liệu quen thuộc trong SGK', () => {
     openSample();
     fireEvent.click(screen.getByRole('button', { name: /kiểm định/i }));
-    expect(screen.getByRole('dialog', { name: /kiểm định/i }).textContent).toMatch(/tác phẩm quen thuộc.*Thu điếu/);
+    expect(screen.getByRole('dialog', { name: /kiểm định/i }).textContent).toMatch(/tác phẩm quen thuộc.*Thu điếu.*Ngữ văn 8 – Kết nối tri thức/);
+  });
+
+  test('kho ngữ liệu mẫu: gắn nhãn SGK và lọc chỉ ngữ liệu ngoài SGK', () => {
+    openSample();
+    fireEvent.click(screen.getByRole('button', { name: /ngữ liệu mẫu/i }));
+    const dlg = screen.getByRole('dialog', { name: /kho ngữ liệu mẫu/i });
+    const all = within(dlg).getAllByRole('button', { name: 'Nạp vào đề' }).length;
+    expect(within(dlg).getAllByText(/Có trong SGK Ngữ văn 8/).length).toBeGreaterThan(0);
+    fireEvent.click(within(dlg).getByRole('checkbox', { name: /ngoài SGK/i }));
+    expect(within(dlg).queryByText(/Có trong/)).toBeNull();
+    expect(within(dlg).getAllByRole('button', { name: 'Nạp vào đề' }).length).toBeLessThan(all);
   });
 
   test('bấm vào câu hỏi trên bản in thì nhảy tới ô soạn câu đó', () => {

@@ -9,6 +9,7 @@ import { writingQuestions } from '../lib/rubric';
 import { TOPICS, addMyEvidence, allEvidence, filterEvidence, removeMyEvidence, type Topic } from '../lib/evidence';
 import { hasReading, normalizeExam } from '../lib/exam';
 import { PASSAGES, toPassage } from '../lib/passages';
+import { familiarWork } from '../lib/inspect';
 import { parseExamText } from '../lib/importText';
 import type { Passage } from '../types';
 
@@ -483,7 +484,10 @@ export function PassageLibraryDialog({ onPick, onClose }: { onPick: (p: Passage)
   const [genre, setGenre] = useState('Tất cả');
   const [q, setQ] = useState('');
   const plain = (x: string) => x.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase();
-  const list = PASSAGES.filter(p => (genre === 'Tất cả' || p.genre === genre) && plain(p.title + p.author + p.body).includes(plain(q)));
+  const [outside, setOutside] = useState(false);
+  const tagged = PASSAGES.map(p => ({ p, f: familiarWork({ title: p.title, source: p.source ?? p.author }) }));
+  const list = tagged.filter(({ p, f }) => (genre === 'Tất cả' || p.genre === genre) && !(outside && f)
+    && plain(p.title + p.author + p.body).includes(plain(q)));
   const genres = ['Tất cả', ...new Set(PASSAGES.map(p => p.genre))];
   return (
     <Modal title={`Kho ngữ liệu mẫu (${PASSAGES.length})`} onClose={onClose}>
@@ -495,11 +499,13 @@ export function PassageLibraryDialog({ onPick, onClose }: { onPick: (p: Passage)
           <input type="search" placeholder="Tìm: Nguyễn Du, mùa thu, lục bát…" value={q} onChange={e => setQ(e.target.value)} />
         </label>
       </div>
-      <p className="hint">Gồm tác phẩm đã hết thời hạn bảo hộ bản quyền và văn bản TMT-VĂN tự soạn. Thầy cô đối chiếu với SGK/bản in trước khi dùng cho đề chính thức.</p>
+      <label className="check"><input type="checkbox" checked={outside} onChange={e => setOutside(e.target.checked)} /> Chỉ hiện ngữ liệu ngoài SGK (Kết nối tri thức 6–12 và tác phẩm quen thuộc)</label>
+      <p className="hint">Gồm tác phẩm đã hết thời hạn bảo hộ bản quyền và văn bản TMT-VĂN tự soạn. Nhãn vàng cho biết ngữ liệu có trong SGK; thầy cô vẫn đối chiếu bản in trước khi dùng cho đề chính thức.</p>
       <ul className="evi">
-        {list.map(p => (
+        {list.map(({ p, f }) => (
           <li key={p.key}>
             <span className="tpl-kind">{p.genre} · {p.level}</span>
+            <span className={f ? 'tag-sgk' : 'tag-new'}>{f ? `Có trong ${f.where}` : 'Ngoài SGK'}</span>
             <p><strong>{p.title}</strong> — {p.author}</p>
             <p className="clip">{p.body.slice(0, 160)}{p.body.length > 160 ? '…' : ''}</p>
             <div className="row"><button type="button" className="btn push" onClick={() => onPick(toPassage(p))}>Nạp vào đề</button></div>

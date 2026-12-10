@@ -4,7 +4,7 @@ import { inspectExam } from '../lib/inspect';
 import { checkLucBat } from '../lib/prosody';
 import { Modal } from './Dialogs';
 
-export const VERSION = '2.0.0';
+export const VERSION = '2.1.0';
 
 export function InspectDialog({ exam, onClose }: { exam: Exam; onClose: () => void }) {
   const r = inspectExam(exam);
@@ -22,8 +22,8 @@ export function InspectDialog({ exam, onClose }: { exam: Exam; onClose: () => vo
       </div>
       <ul className="checks">
         <li className={r.familiar ? 'bad' : 'ok'}>{r.familiar
-          ? `⚠ Ngữ liệu là tác phẩm quen thuộc trong chương trình/SGK: "${r.familiar}". Đề đánh giá năng lực nên ưu tiên ngữ liệu ngoài SGK.`
-          : '✓ Không trùng tác phẩm quen thuộc trong SGK (theo danh sách kiểm tra của ứng dụng).'}</li>
+          ? `⚠ Ngữ liệu trùng tác phẩm quen thuộc: "${r.familiar.title}" (${r.familiar.where}). Đề đánh giá năng lực nên ưu tiên ngữ liệu ngoài SGK.`
+          : '✓ Không trùng văn bản trong SGK Ngữ văn 6–12 bộ Kết nối tri thức và các tác phẩm quen thuộc khác (theo danh sách của ứng dụng).'}</li>
         <li className={r.duplicates.length ? 'bad' : 'ok'}>{r.duplicates.length
           ? `⚠ Câu hỏi gần trùng nhau: ${r.duplicates.map(d => d.join(' ↔ ')).join('; ')}`
           : '✓ Không có câu hỏi trùng lặp nội dung.'}</li>
@@ -118,6 +118,11 @@ export function StartPanel({ go, onClose }: { go: (what: 'tpl' | 'scan' | 'paste
 }
 
 const NOTES: [string, string, string[]][] = [
+  ['2.1.0', '11/12/2026', [
+    'Kho ngữ liệu mẫu tăng lên 51 (thêm 17 văn bản: Thu ẩm, Chiều hôm nhớ nhà, Thăng Long thành hoài cổ, Đi thi tự vịnh, Đập đá ở Côn Lôn, Muốn làm thằng Cuội, Thề non nước, ca dao than thân / lao động / Nam Bộ, Thư gửi các học sinh, Lời kêu gọi toàn quốc kháng chiến và 6 văn bản tự soạn).',
+    'Cảnh báo ngữ liệu SGK theo danh mục văn bản đọc SGK Ngữ văn 6–12 bộ Kết nối tri thức, ghi rõ lớp; nhan đề ngắn trùng tên chỉ cảnh báo khi đúng tác giả.',
+    'Kho ngữ liệu gắn nhãn "Có trong SGK…" / "Ngoài SGK" và có bộ lọc chỉ hiện ngữ liệu ngoài SGK.',
+  ]],
   ['2.0.0', '10/12/2026', [
     'Dán đề từ Word tự bóc tách; quét ảnh/PDF bằng AI; chèn hình (chọn, kéo thả, Ctrl+V).',
     'Thơ lục bát thụt dòng 6/8, song ngữ Phiên âm – Dịch nghĩa – Dịch thơ, căn lề, đánh số dòng/đoạn, Văn bản 2 để so sánh, in đậm/nghiêng/gạch chân.',

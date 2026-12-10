@@ -1,7 +1,7 @@
 import type { Exam, Passage } from '../types';
 import { baremMismatch, countWords, validateExam } from './exam';
+import { plain, sgkLabel, sgkMatch } from './sgk';
 
-const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase();
 const STOP = new Set('và là của có những các một trong cho không thì mà với đã được này đó như ta tôi em anh chị ai gì nào rồi cũng vẫn lại ra vào lên xuống để khi nhưng nếu vì bởi rằng thế còn đâu đây kia ấy nó họ mình chẳng chưa đều nhiều ở'.split(' '));
 const READ_PER_MIN = 200; // tiếng/phút đọc thầm của học sinh
 
@@ -21,23 +21,26 @@ export function textStats(text: string) {
   };
 }
 
-// Tác phẩm quen thuộc trong chương trình/SGK Ngữ văn: đề đánh giá năng lực nên ưu tiên ngữ liệu ngoài SGK
-const FAMILIAR = ['Truyện Kiều', 'Thu điếu', 'Thu vịnh', 'Thu ẩm', 'Bạn đến chơi nhà', 'Qua Đèo Ngang', 'Bánh trôi nước', 'Tự tình', 'Thương vợ', 'Nhàn',
-  'Cảnh ngày hè', 'Đây thôn Vĩ Dạ', 'Tràng giang', 'Vội vàng', 'Tây Tiến', 'Việt Bắc', 'Đất Nước', 'Sóng', 'Chí Phèo', 'Lão Hạc', 'Hai đứa trẻ',
-  'Vợ nhặt', 'Vợ chồng A Phủ', 'Chiếc thuyền ngoài xa', 'Người lái đò sông Đà', 'Ai đã đặt tên cho dòng sông', 'Bình Ngô đại cáo', 'Tuyên ngôn độc lập',
-  'Nam quốc sơn hà', 'Lục Vân Tiên', 'Sống chết mặc bay', 'Tinh thần yêu nước của nhân dân ta', 'Chân quê', 'Tương tư', 'Tức nước vỡ bờ', 'Rừng xà nu',
-  'Những đứa con trong gia đình', 'Mùa xuân nho nhỏ', 'Đồng chí', 'Bếp lửa', 'Sang thu', 'Viếng lăng Bác', 'Ánh trăng', 'Nói với con', 'Làng',
-  'Lặng lẽ Sa Pa', 'Chiếc lược ngà', 'Bài thơ về tiểu đội xe không kính', 'Đoàn thuyền đánh cá', 'Quê hương', 'Khi con tu hú', 'Nhớ rừng', 'Ông đồ',
-  'Tiếng gà trưa', 'Cảnh khuya', 'Rằm tháng giêng', 'Mời trầu', 'Chị em Thúy Kiều', 'Cảnh ngày xuân', 'Kiều ở lầu Ngưng Bích', 'Mây và sóng'];
+// Ngoài SGK KNTT (sgk.ts) vẫn cảnh báo tác phẩm quen thuộc ở chương trình 2006 hoặc bộ sách khác: đề đánh giá năng lực nên dùng ngữ liệu mới
+const FAMILIAR = ['Thu vịnh', 'Thu ẩm', 'Bạn đến chơi nhà', 'Bánh trôi nước', 'Thương vợ', 'Nhàn', 'Cảnh ngày hè', 'Đây thôn Vĩ Dạ',
+  'Việt Bắc', 'Đất Nước', 'Sóng', 'Lão Hạc', 'Hai đứa trẻ', 'Vợ chồng A Phủ', 'Chiếc thuyền ngoài xa', 'Người lái đò sông Đà',
+  'Sống chết mặc bay', 'Chân quê', 'Tương tư', 'Tức nước vỡ bờ', 'Rừng xà nu', 'Những đứa con trong gia đình', 'Sang thu', 'Viếng lăng Bác',
+  'Ánh trăng', 'Làng', 'Chiếc lược ngà', 'Đoàn thuyền đánh cá', 'Khi con tu hú', 'Nhớ rừng', 'Ông đồ', 'Tiếng gà trưa', 'Mời trầu',
+  'Chị em Thúy Kiều', 'Cảnh ngày xuân', 'Đập đá ở Côn Lôn', 'Muốn làm thằng Cuội', 'Thề non nước', 'Thư gửi các học sinh'];
 
-export function familiarWork(p: Pick<Passage, 'title' | 'source'>): string | null {
-  const hay = plain(`${p.title} ${p.source}`);
-  // tên ngắn (Sóng, Làng) chỉ khớp khi đứng trọn từ
-  return FAMILIAR.find(w => new RegExp(`(^|[^a-z])${plain(w)}([^a-z]|$)`).test(hay)) ?? null;
+export interface Familiar { title: string; where: string }
+export function familiarWork(p: Pick<Passage, 'title' | 'source'>): Familiar | null {
+  const sgk = sgkMatch(p);
+  if (sgk) return { title: sgk.title, where: sgkLabel(sgk.grades) };
+  // giữ dấu để "Sóng" không khớp "sông", "Nhàn" không khớp "nhân"; tên ngắn chỉ khớp khi đứng trọn từ
+  const words = (x: string) => ` ${x.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+  const hay = words(`${p.title} ${p.source}`);
+  const old = FAMILIAR.find(w => hay.includes(words(w)));
+  return old ? { title: old, where: 'chương trình 2006 hoặc bộ SGK khác' } : null;
 }
 
 const bigrams = (s: string) => {
-  const w = plain(s).split(/[^a-z0-9]+/).filter(Boolean);
+  const w = plain(s).split(' ').filter(Boolean);
   return new Set(w.slice(1).map((x, i) => w[i] + ' ' + x));
 };
 const SIMILAR = 0.6;
